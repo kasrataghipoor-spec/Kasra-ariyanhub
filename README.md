@@ -6,7 +6,10 @@
 ### Your Personal Digital Universe
 
 A modern platform for useful digital tools, cloud drive utilities, VPN configuration, and network services.
-
+<div align="center">
+  <a href="./README.md">🇬🇧 English</a> |
+  <a href="./README.fa.md">🇮🇷 فارسی</a>
+</div>
 <br/>
 
 [![Project](https://img.shields.io/badge/Project-Ariyan%20Hub-8b5cf6?style=for-the-badge)](https://github.com/)
