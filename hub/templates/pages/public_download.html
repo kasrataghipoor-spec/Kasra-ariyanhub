@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دانلود {{ clean_name }} — آریان هاب</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="{% static 'sss1.png' %}">
+    <style>
+        * { font-family: 'Vazirmatn', -apple-system, sans-serif; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-slate-50 min-h-screen">
+
+    <!-- پس‌زمینه -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index: -1;">
+        <div class="absolute -top-32 -left-32 size-96 rounded-full bg-blue-500/10 blur-[120px]"></div>
+        <div class="absolute -bottom-32 -right-32 size-96 rounded-full bg-indigo-500/10 blur-[120px]"></div>
+    </div>
+
+    <div class="container mx-auto px-4 py-10 max-w-2xl">
+
+        <!-- لوگو -->
+        <div class="text-center mb-8">
+            <a href="/" class="inline-flex items-center gap-2 text-2xl font-black hover:opacity-80 transition">
+                آریان | <span class="text-blue-600">HUB</span>
+            </a>
+        </div>
+
+        <!-- کارت -->
+        <div class="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 text-center animate-fade-in-up">
+
+            <!-- آیکون فایل -->
+            <div class="w-28 h-28 mx-auto rounded-3xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center text-6xl mb-6 shadow-lg">
+                {% if clean_name|lower|slice:"-4:" == ".pdf" %}📄
+                {% elif clean_name|lower|slice:"-4:" == ".zip" %}📦
+                {% elif clean_name|lower|slice:"-4:" == ".rar" %}📦
+                {% elif clean_name|lower|slice:"-5:" == ".jpeg" %}🖼️
+                {% elif clean_name|lower|slice:"-4:" == ".jpg" %}🖼️
+                {% elif clean_name|lower|slice:"-4:" == ".png" %}🖼️
+                {% elif clean_name|lower|slice:"-4:" == ".gif" %}🖼️
+                {% elif clean_name|lower|slice:"-4:" == ".mp4" %}🎬
+                {% elif clean_name|lower|slice:"-4:" == ".mkv" %}🎬
+                {% elif clean_name|lower|slice:"-4:" == ".mp3" %}🎵
+                {% elif clean_name|lower|slice:"-4:" == ".wav" %}🎵
+                {% else %}📁
+                {% endif %}
+            </div>
+
+            <!-- اسم فایل -->
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-800 break-words mb-3">
+                {{ clean_name }}
+            </h1>
+
+            <!-- اطلاعات -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-8 text-sm text-slate-500">
+                <span class="bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1">
+                    📊 {{ file_size|filesizeformat }}
+                </span>
+                <span class="bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1">
+                    📅 {{ file.uploaded_at|date:"Y/m/d" }}
+                </span>
+                <span class="bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1">
+                    👤 {{ owner_name }}
+                </span>
+            </div>
+
+            <!-- دکمه دانلود -->
+            <a href="{{ download_url }}"
+               class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 active:scale-95 text-white font-black text-lg px-12 py-4 rounded-2xl transition shadow-lg shadow-emerald-500/30 w-full sm:w-auto">
+                ⬇️ دانلود فایل
+            </a>
+
+            <!-- اطلاعات امنیتی -->
+            <div class="mt-8 pt-6 border-t border-slate-100">
+                <p class="text-xs text-slate-400 leading-6">
+                    🔒 این فایل توسط <strong class="text-slate-600">{{ owner_name }}</strong> به اشتراک گذاشته شده.<br>
+                    لینک دانلود ممکنه هر لحظه توسط صاحب فایل غیرفعال بشه.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- فوتر -->
+        <div class="text-center mt-8 text-sm text-slate-400">
+           kasraT| ساخته شده با ❤️ توسط آریان هاب
+        </div>
+    </div>
+
+</body>
+</html>

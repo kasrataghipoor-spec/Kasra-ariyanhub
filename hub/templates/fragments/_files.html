@@ -1,0 +1,694 @@
+{% csrf_token %}
+<section id="files" dir="rtl" class="relative isolate overflow-hidden bg-white text-black py-20 sm:py-16 px-5 sm:px-10 max-w-7xl rounded-2xl mx-auto mt-5">
+
+    <!-- Background -->
+    <div class="absolute inset-0 -z-10 opacity-20 bg-[linear-gradient(rgba(59,130,246,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.12)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
+    <div class="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-blue-500/10 blur-[120px]"></div>
+    <div class="absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-sky-500/10 blur-[120px]"></div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Content -->
+        <div class="flex flex-col items-start gap-7">
+
+            <span class="flex items-center gap-2 border border-blue-500/30 bg-blue-500/10 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
+                <span class="size-2 rounded-full bg-blue-600 animate-pulse"></span>
+                ARIYAN DRIVE |
+                <span class="text-blue-500 font-black">ابزار اشتراک پرو</span>
+            </span>
+
+            <h2 class="text-4xl sm:text-6xl font-black leading-tight">
+                فایل‌هایت را
+                <span class="text-blue-500">همراه داشته باش</span>
+            </h2>
+
+            <p class="text-slate-500 text-sm sm:text-base leading-9 max-w-xl">
+                با آریان درایو فایل‌های خودت را آپلود، ذخیره و مدیریت کن.
+                فضایی یکپارچه برای نگهداری اسناد، تصاویر، ویدیوها و فایل‌های شخصی؛
+                با امکان دسترسی به سرویس در شرایط محدودیت اینترنت بین‌المللی،
+                در صورت فعال بودن زیرساخت داخلی.
+            </p>
+
+            <!-- Buttons -->
+            <div class="flex  gap-3">
+                        <button id="btn-upload" class="mb-6 bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl transition">
+                 آپلود فایل
+            </button>
+
+<a href="#files-mss"
+   onclick="event.preventDefault(); document.getElementById('files-mss')?.scrollIntoView({ behavior: 'smooth', block: 'start' });"
+   class="border border-blue-500/30  text-blue-600 mb-6  hover:bg-blue-700 font-bold px-5  rounded-xl transition text-center flex items-center gap-2">
+    
+ فایل های من
+</a>
+
+
+            </div>
+
+            <!-- Features -->
+            
+        </div>
+
+       <section class="relative flex justify-between items-center max-w-7xl h-fit mx-auto px-1 sm:flex-row-reverse flex-col ">
+
+           <div class="bg-white rounded-2xl h-105 shadow-soft flex relative justify-center items-end flex-col py-5 px-10 gap-4 drop-shadow-blue-50 drop-shadow-2xl sm:mt-0 mt-60 w-full max-w-140">
+               <div class="flex gap-5 justify-center items-center w-full">
+                   <div class="w-full space-y-3" dir="rtl">
+                       
+                       <div class="flex gap-2 p-2 rounded-2xl border border-blue-100 bg-white shadow-sm">
+        <input
+        id="urlInput"
+        type="text"
+        placeholder="برای دانلود فایل ادرس کپی شده رو پیست کن"
+        class="flex-1 outline-none px-3 text-sm"
+        >
+        
+        <button
+        onclick="openLink()"
+        class="bg-blue-600 text-white px-5 py-3 rounded-xl"
+        >
+       دانلود کن
+    </button>
+    </div>
+
+
+    
+</div>
+
+</div>
+
+<script>function openLink() {
+    let url = document.getElementById("urlInput").value.trim();
+
+    if (!url) return;
+
+    if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+    }
+
+    try {
+          const parsed = new URL(url);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) return;
+
+        window.location.href = parsed.href;
+    } catch {
+        alert("آدرس وارد شده معتبر نیست!");
+    }
+}</script>
+<!-- کادر درگ اند دراپ -->
+<div id="drop-zone" class="bg-slate-50 w-full h-[80%] flex items-center justify-center p-2 mx-auto rounded-2xl border-2 border-dashed border-slate-300 transition-all duration-300 cursor-pointer hover:bg-blue-50 hover:border-blue-400">
+    <div class="flex flex-col justify-center items-center gap-2 pointer-events-none">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-blue-600">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <p id="drop-text" class="text-slate-400 font-bold">فایل خود را اینجا رها کنید</p>
+            </div>
+        </div>
+        <p class="text-slate-300">فایل را اپلود میکنید و لینک میدهد با آن لینک فایل را دانلود کنید</p>
+    </div>
+</section>
+
+    </div>
+</section>
+<!-- بخش هدر و اسکلتون آپلود -->
+<div  class="">
+<!-- هدر لیست فایل‌ها -->
+<div class="flex items-center justify-between mb-6 mt-10 max-w-7xl mx-auto px-4 relative">
+    <h1 class="text-2xl font-black text-slate-800">📂 فایل‌های من</h1>
+    <span id="file-count" class="text-sm text-slate-500">0 فایل</span>
+</div><div id="files-mss" class="border border-slate-100 mb-2 px-4 mx-auto"></div>
+
+<!-- لیست فایل‌ها -->
+<div id="files-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-7xl mx-auto px-4 pb-10"></div>
+
+<!-- حالت خالی -->
+<div id="empty-state" class="hidden text-center py-20">
+    <p class="text-6xl mb-4">📭</p>
+    
+    <h2 class="text-xl font-black text-slate-700 mb-2">هنوز فایلی آپلود نکردی</h2>
+</div>
+
+
+<!-- مودال آپلود -->
+<div id="modal-upload" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+        <h2 class="text-xl font-black mb-4">📤 آپلود فایل</h2>
+        <input type="file" id="file-input" name="file" class="w-full border-2 border-dashed border-slate-300 rounded-xl p-4 text-sm">
+        <p id="file-name" class="text-sm text-slate-600 mt-2"></p>
+        <p id="upload-error" class="text-red-500 text-sm mt-2 hidden"></p>
+        <div class="flex gap-3 mt-6">
+            <button id="btn-upload-submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">آپلود</button>
+            <button id="btn-upload-cancel" class="flex-1 border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl transition">انصراف</button>
+        </div>
+    </div>
+</div>
+<!-- مودال تغییر نام -->
+<div id="modal-rename" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+        <h2 class="text-xl font-black mb-4">✏️ تغییر نام</h2>
+        <input type="text" id="rename-input" class="w-full border-2 border-slate-200 focus:border-blue-500 rounded-xl px-4 py-3 outline-none transition" placeholder="نام جدید">
+        <p id="rename-error" class="text-red-500 text-sm mt-2 hidden"></p>
+        <div class="flex gap-3 mt-6">
+            <button id="btn-rename-submit" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition">ذخیره</button>
+            <button id="btn-rename-cancel" class="flex-1 border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl transition">انصراف</button>
+        </div>
+    </div>
+</div>
+
+<!-- مودال حذف -->
+<div id="modal-delete" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md text-center">
+        <p class="text-6xl mb-3">⚠️</p>
+        <h2 class="text-xl font-black mb-2">حذف فایل</h2>
+        <p class="text-slate-500 text-sm mb-6">مطمئنی می‌خوای <strong id="delete-file-name" class="text-red-600"></strong> رو حذف کنی؟</p>
+        <div class="flex gap-3">
+            <button id="btn-delete-confirm" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl transition">حذف کن</button>
+            <button id="btn-delete-cancel" class="flex-1 border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl transition">انصراف</button>
+        </div>
+    </div>
+</div>
+
+<!-- مودال ساخت لینک عمومی -->
+<div id="modal-public" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+        <h2 class="text-xl font-black mb-4">🔗 ساخت لینک عمومی</h2>
+        <p class="text-sm text-slate-500 mb-4">یک لینک ۱۰ کاراکتری بسازید (فقط حروف انگلیسی و اعداد).</p>
+        <input type="text" id="public-slug-input" maxlength="10" dir="ltr" class="w-full border-2 border-slate-200 focus:border-blue-500 rounded-xl px-4 py-3 outline-none transition text-left font-mono tracking-widest" placeholder="مثلاً: arian12345">
+        <p id="public-error" class="text-red-500 text-sm mt-2 hidden"></p>
+        <div class="flex gap-3 mt-6">
+            <button id="btn-public-submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">ذخیره</button>
+            <button id="btn-public-cancel" class="flex-1 border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl transition">انصراف</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- مودال پیش‌نمایش فایل -->
+<div id="modal-preview" class="hidden fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between p-4 border-b border-slate-200">
+            <h3 id="preview-title" class="font-bold text-slate-800 truncate pr-4">پیش‌نمایش</h3>
+            <button onclick="closePreview()" class="text-slate-400 hover:text-red-500 text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 transition shrink-0">
+                ✕
+            </button>
+        </div>
+        <div id="preview-content" class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-100 min-h-[300px]"></div>
+        <div class="p-4 border-t border-slate-200 flex gap-2 justify-end bg-white">
+            <a id="preview-download-btn" href="#" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-lg transition">
+                ⬇️ دانلود
+            </a>
+            <button onclick="closePreview()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg transition">
+                بستن
+            </button>
+        </div>
+    </div>
+</div>
+</div>
+<script>
+window.initFiles = function () {
+    const grid = document.getElementById("files-grid");
+    if (!grid) return;
+
+    // ✅ جلوگیری از اجرای دوباره فقط برای همین المان (حل مشکل نمایش داده نشدن در AJAX)
+    if (grid.dataset.initialized === "true") return;
+    grid.dataset.initialized = "true";
+
+    const csrfEl = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (!csrfEl) return;
+    const CSRF = csrfEl.value;
+
+    let currentRenameId = null;
+    let currentDeleteId = null;
+    let currentPublicId = null;
+
+    // ===== ابزارها =====
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function getIcon(name) {
+        const ext = name.split(".").pop().toLowerCase();
+        if (ext === "pdf") return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14"><g fill="none" fill-rule="evenodd" clip-rule="evenodd"><path fill="#8fbffa" d="M2.5 0A1.5 1.5 0 0 0 1 1.5v11A1.5 1.5 0 0 0 2.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-7a.5.5 0 0 0-.146-.354l-5-5A.5.5 0 0 0 7.5 0z"/><path fill="#2859c5" d="M4.534 6.387a.868.868 0 0 0-1.659.356V10.5a.625.625 0 1 0 1.25 0V8.523l.023.051a.934.934 0 0 0 1.704 0l.023-.051V10.5a.625.625 0 1 0 1.25 0V6.743a.868.868 0 0 0-1.66-.356L5 7.42zm5.591.113a.625.625 0 1 0-1.25 0V9H8.5a.5.5 0 0 0-.354.853l1 1a.5.5 0 0 0 .708 0l1-1A.5.5 0 0 0 10.5 9h-.375z"/></g></svg>`;
+        if (["zip", "rar", "7z"].includes(ext)) return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14"><g fill="none"><path fill="#8fbffa" d="M13 5H1v6.75a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5z"/><path fill="#2859c5" fill-rule="evenodd" d="M1.5.75A1.5 1.5 0 0 0 0 2.25v1.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-1.5a1.5 1.5 0 0 0-1.5-1.5zm4 6.875a.625.625 0 1 0 0 1.25h3a.625.625 0 1 0 0-1.25z" clip-rule="evenodd"/></g></svg>`;
+        if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14"><g fill="none"><path fill="#8fbffa" d="M12.5 14a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 12.5 0h-11A1.5 1.5 0 0 0 0 1.5v11A1.5 1.5 0 0 0 1.5 14z"/><path fill="#2859c5" fill-rule="evenodd" d="M2 3.75a1.75 1.75 0 1 1 3.5 0a1.75 1.75 0 0 1-3.5 0M12.5 14a1.5 1.5 0 0 0 1.5-1.5v-3L9.687 6.481a1 1 0 0 0-1.28.112l-7.343 7.343A1.5 1.5 0 0 0 1.5 14z" clip-rule="evenodd"/></g></svg>`;
+        if (["mp4", "mkv", "avi", "webm"].includes(ext)) return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14"><path fill="#8fbffa" fill-rule="evenodd" d="M1.5 2A1.5 1.5 0 0 0 0 3.5v7A1.5 1.5 0 0 0 1.5 12H9a1.5 1.5 0 0 0 1.5-1.5v-.742l2.106.903A1 1 0 0 0 14 9.74V4.259a1 1 0 0 0-1.394-.919l-2.106.903V3.5A1.5 1.5 0 0 0 9 2z" clip-rule="evenodd"/></svg>`;
+        if (["mp3", "wav", "ogg"].includes(ext)) return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14"><path fill="#8fbffa" fill-rule="evenodd" d="M7.75.851a.75.75 0 0 0-1.5 0V13.15a.75.75 0 0 0 1.5 0zM4 2.466a.75.75 0 0 1 .75.75v7.568a.75.75 0 1 1-1.5 0V3.216a.75.75 0 0 1 .75-.75M1 4.831a.75.75 0 0 1 .75.75V8.42a.75.75 0 0 1-1.5 0V5.581a.75.75 0 0 1 .75-.75m9-2.365a.75.75 0 0 1 .75.75v7.568a.75.75 0 1 1-1.5 0V3.216a.75.75 0 0 1 .75-.75m3.75 3.115a.75.75 0 0 0-1.5 0V8.42a.75.75 0 0 0 1.5 0z" clip-rule="evenodd"/></svg>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14"><g fill="none" fill-rule="evenodd" clip-rule="evenodd"><path fill="#8fbffa" d="M5.183 0a1.5 1.5 0 0 1 1.492 1.14l.003.01l.192.85h5.6a1.5 1.5 0 0 1 1.5 1.5v2.189a2 2 0 0 0-2.375-.013a4.33 4.33 0 0 0-4.164 0a2 2 0 0 0-2.72 2.891a1.998 1.998 0 0 0 0 3.374c-.141.17-.25.36-.326.559H1.5A1.5 1.5 0 0 1 0 11V1.5A1.5 1.5 0 0 1 1.5 0z"/><path fill="#2859c5" d="M6.72 6.737a.75.75 0 0 0-1.008 1.11l1.023.93a2.8 2.8 0 0 0-.087.695v.032h-.897a.75.75 0 0 0 0 1.5h.897v.032q0 .356.087.696l-1.023.929a.75.75 0 1 0 1.009 1.11l.781-.71a2.83 2.83 0 0 0 3.95 0l.782.71a.75.75 0 1 0 1.008-1.11l-1.022-.93q.086-.338.086-.695v-.032h.898a.75.75 0 0 0 0-1.5h-.898v-.032q-.001-.357-.086-.695l1.022-.93a.75.75 0 0 0-1.008-1.11l-.781.71a2.83 2.83 0 0 0-3.951 0l-.781-.71Z"/></g></svg>`;
+    }
+
+    // ===== ساخت کارت فایل =====
+    function renderFileCard(file) {
+        return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 hover:shadow-lg transition-all">
+                <div class="flex items-start gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-2xl shrink-0">
+                        ${getIcon(file.name)}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-slate-800 truncate" title="${file.name}">${file.name}</p>
+                        <p class="text-xs text-slate-400 mt-1">${file.uploaded_at}</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">حجم: ${formatSize(file.size)}</p>
+                
+                <div class="flex flex-col gap-2 mb-3">
+                    <button onclick="previewFile(${file.id}, '${file.name.replace(/'/g, "\\'")}')" class="w-full text-center bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs py-2 rounded-lg transition">
+                        👁️ پیش‌نمایش
+                    </button>
+                    <a href="${file.private_url}" class="w-full text-center bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs py-2 rounded-lg transition">
+                        🔒 دانلود شخصی
+                    </a>
+                    ${file.is_public ? `
+                        <button onclick="copyPublicLink('${file.public_url}')" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs py-2 rounded-lg transition">
+                            📋 کپی لینک عمومی
+                        </button>
+                        <button onclick="removePublicLink(${file.id})" class="w-full bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs py-2 rounded-lg transition">
+                            🔒 حذف لینک عمومی
+                        </button>
+                    ` : `
+                        <button onclick="openPublicModal(${file.id})" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs py-2 rounded-lg transition">
+                            🔗 ساخت لینک عمومی
+                        </button>
+                    `}
+                </div>
+
+                <div class="flex gap-2 border-t border-slate-100 pt-3">
+                    <button onclick="openRename(${file.id}, '${file.name.replace(/'/g, "\\'")}')" class="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs py-2 rounded-lg transition">
+                        ✏️ تغییر نام
+                    </button>
+                    <button onclick="openDelete(${file.id}, '${file.name.replace(/'/g, "\\'")}')" class="flex-1 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs py-2 rounded-lg transition">
+                        🗑️ حذف
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    // ===== بارگذاری لیست =====
+    async function loadFiles() {
+        const res = await fetch("/hub/api/files/");
+        const data = await res.json();
+        const grid = document.getElementById("files-grid");
+        const empty = document.getElementById("empty-state");
+        const btnUpload = document.getElementById("btn-upload");
+        window.currentIsPremium = data.is_premium; 
+
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        if (data.count === 0) {
+            empty.classList.remove("hidden");
+        } else {
+            empty.classList.add("hidden");
+            data.files.forEach(f => grid.insertAdjacentHTML("beforeend", renderFileCard(f)));
+        }
+
+        if (data.is_premium) {
+            document.getElementById("file-count").textContent = `${data.count} فایل (نامحدود👑)`;
+        } else {
+            document.getElementById("file-count").textContent = `${data.total_uploads} از 5 آپلود استفاده شده`;
+        }
+
+        if (data.can_upload) {
+            btnUpload.disabled = false;
+            btnUpload.textContent = data.is_premium ? " آپلود فایل (نامحدود)" : ` آپلود فایل ( ${data.remaining} سهمیه رایگان)`;
+            btnUpload.classList.remove("opacity-50", "cursor-not-allowed");
+        } else {
+            btnUpload.disabled = true;
+            btnUpload.textContent = "🚫 سهمیه 5 گانه تموم شده";
+            btnUpload.classList.add("opacity-50", "cursor-not-allowed");
+        }
+    }
+
+    // ==================== درگ اند دراپ ====================
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("file-input");
+    const dropText = document.getElementById("drop-text");
+    const modalUpload = document.getElementById("modal-upload");
+
+    if (dropZone) {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('border-blue-500', 'bg-blue-100', 'scale-105');
+                dropText.textContent = "رها کن تا آپلود شه!";
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('border-blue-500', 'bg-blue-100', 'scale-105');
+                dropText.textContent = "فایل خود را اینجا رها کنید";
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                uploadFile(files[0]); 
+            }
+        }, false);
+
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+    }
+
+    fileInput.addEventListener("change", function() {
+        if (this.files.length > 0) {
+            document.getElementById("file-name").textContent = "✅ " + this.files[0].name;
+            if (modalUpload.classList.contains("hidden")) {
+                uploadFile(this.files[0]);
+            }
+        }
+    });
+
+    // ===== تابع اصلی آپلود =====
+    async function uploadFile(file) {
+        const errEl = document.getElementById("upload-error");
+        if (errEl) errEl.classList.add("hidden");
+        const ext = file.name.split(".").pop().toLowerCase();
+
+        // 2️⃣ چک کردن فایل‌های فشرده و ویدیو (قبل از ارسال به سرور)
+        if (!window.currentIsPremium && ["zip", "rar", "7z", "mp4", "mkv", "avi", "mov", "webm", "flv", "wmv", "m4v", "3gp", "mpeg", "mpg"].includes(ext)) {
+            if (dropText) {
+                // ✅ اصلاح متن خطا و تاخیر
+                dropText.innerHTML = `<span class="text-red-500 font-bold">🚫 آپلود این فایل فقط برای ویژه‌هاست!</span>`;
+                setTimeout(() => { 
+                    dropText.textContent = "فایل خود را اینجا رها کنید"; 
+                }, 3000);
+            }
+            alert("🚫 آپلود فایل‌های فشرده و ویدیو فقط برای کاربران ویژه مجاز است! ارتقا بده 👑");
+            return; 
+        }
+
+        if (dropText) dropText.innerHTML = `<span class="text-blue-600 animate-pulse">در حال آپلود...</span>`;
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res = await fetch("/hub/api/files/upload/", {
+                method: "POST",
+                headers: { "X-CSRFToken": CSRF },
+                body: formData,
+            });
+            const data = await res.json();
+
+            if (data.ok) {
+                if (dropText) {
+                    dropText.textContent = "✅ آپلود شد!";
+                    setTimeout(() => { dropText.textContent = "فایل خود را اینجا رها کنید"; }, 2000);
+                }
+                fileInput.value = ""; 
+                if (modalUpload) modalUpload.classList.add("hidden");
+                loadFiles(); 
+            } else {
+                if (dropText) {
+                    dropText.textContent = "❌ خطا در آپلود";
+                    setTimeout(() => { dropText.textContent = "فایل خود را اینجا رها کنید"; }, 3000);
+                }
+                alert(data.error || "خطایی رخ داد!");
+            }
+        } catch (e) {
+            if (dropText) {
+                dropText.textContent = "❌ خطای شبکه";
+                setTimeout(() => { dropText.textContent = "فایل خود را اینجا رها کنید"; }, 3000);
+            }
+            console.error(e);
+        }
+    }
+
+    // ==================== پیش‌نمایش فایل ====================
+    window.previewFile = function(id, name) {
+        const modal = document.getElementById("modal-preview");
+        const content = document.getElementById("preview-content");
+        const title = document.getElementById("preview-title");
+        const downloadBtn = document.getElementById("preview-download-btn");
+        
+        title.textContent = name;
+        downloadBtn.href = `/hub/api/files/${id}/download/`;
+        
+        const previewUrl = `/hub/api/files/${id}/download/?inline=true`;
+        const ext = name.split(".").pop().toLowerCase();
+        
+        let previewHTML = '';
+        
+        if (["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp"].includes(ext)) {
+            previewHTML = `<img src="${previewUrl}" alt="${name}" class="max-w-full max-h-[60vh] object-contain rounded-lg shadow-lg">`;
+        }
+        else if (["mp4", "webm", "ogg", "mov"].includes(ext)) {
+            previewHTML = `<video src="${previewUrl}" controls class="max-w-full max-h-[60vh] rounded-lg shadow-lg"></video>`;
+        }
+        else if (["mp3", "wav", "ogg", "m4a"].includes(ext)) {
+            previewHTML = `
+                <div class="text-center w-full">
+                    <div class="text-6xl mb-4">🎵</div>
+                    <audio src="${previewUrl}" controls class="w-full max-w-md mx-auto"></audio>
+                </div>
+            `;
+        }
+        else if (ext === "pdf") {
+            previewHTML = `<iframe src="${previewUrl}" class="w-full h-[60vh] rounded-lg border border-slate-200"></iframe>`;
+        }
+        else {
+            previewHTML = `
+                <div class="text-center">
+                    <div class="text-6xl mb-4">📁</div>
+                    <p class="text-slate-500 mb-4">این نوع فایل قابل پیش‌نمایش نیست</p>
+                    <a href="/hub/api/files/${id}/download/" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg transition">
+                        دانلود فایل
+                    </a>
+                </div>
+            `;
+        }
+        
+        content.innerHTML = previewHTML;
+        modal.classList.remove("hidden");
+    };
+    
+    window.closePreview = function() {
+        const modal = document.getElementById("modal-preview");
+        const content = document.getElementById("preview-content");
+        content.innerHTML = ''; 
+        modal.classList.add("hidden");
+    };
+    
+    document.getElementById("modal-preview")?.addEventListener("click", (e) => {
+        if (e.target.id === "modal-preview") {
+            closePreview();
+        }
+    });
+    
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            closePreview();
+        }
+    });
+
+    // ===== توابع مربوط به لینک عمومی =====
+    window.openPublicModal = function(id) {
+        currentPublicId = id;
+        const randomSlug = Math.random().toString(36).substring(2, 12);
+        document.getElementById("public-slug-input").value = randomSlug;
+        document.getElementById("public-error").classList.add("hidden");
+        document.getElementById("modal-public").classList.remove("hidden");
+    };
+
+    document.getElementById("btn-public-cancel").addEventListener("click", () => {
+        document.getElementById("modal-public").classList.add("hidden");
+    });
+
+    document.getElementById("btn-public-submit").addEventListener("click", async () => {
+        const slug = document.getElementById("public-slug-input").value.trim();
+        const errEl = document.getElementById("public-error");
+        errEl.classList.add("hidden");
+
+        const res = await fetch(`/hub/api/files/${currentPublicId}/set-public/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": CSRF,
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "slug=" + encodeURIComponent(slug)
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+            document.getElementById("modal-public").classList.add("hidden");
+            navigator.clipboard.writeText(data.public_url);
+            alert("✅ لینک ساخته و کپی شد:\n\n" + data.public_url);
+            loadFiles();
+        } else {
+            errEl.textContent = data.error;
+            errEl.classList.remove("hidden");
+        }
+    });
+
+    window.removePublicLink = async function(id) {
+        if(!confirm("مطمئنی می‌خوای لینک عمومی رو حذف کنی؟")) return;
+        
+        const res = await fetch(`/hub/api/files/${id}/set-public/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": CSRF,
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "slug="
+        });
+        if (res.ok) {
+            alert("🔒 لینک عمومی حذف شد.");
+            loadFiles();
+        }
+    };
+
+    window.copyPublicLink = async function (url) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url);
+        } else {
+            const textarea = document.createElement("textarea");
+            textarea.value = url;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            const success = document.execCommand("copy");
+            textarea.remove();
+
+            if (!success) throw new Error("Copy failed");
+        }
+
+        alert("لینک کپی شد!");
+    } catch (error) {
+        console.error("Copy error:", error);
+        alert("کپی لینک انجام نشد!");
+    }
+};
+
+    // ===== آپلود از مودال =====
+    document.getElementById("btn-upload").addEventListener("click", () => {
+        document.getElementById("file-input").value = "";
+        document.getElementById("file-name").textContent = "";
+        document.getElementById("upload-error").classList.add("hidden");
+        modalUpload.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-upload-cancel").addEventListener("click", () => {
+        modalUpload.classList.add("hidden");
+    });
+
+    document.getElementById("btn-upload-submit").addEventListener("click", () => {
+        const input = document.getElementById("file-input");
+        if (input.files.length > 0) {
+            uploadFile(input.files[0]);
+            modalUpload.classList.add("hidden");
+        } else {
+            document.getElementById("upload-error").textContent = "اول یه فایل انتخاب کن.";
+            document.getElementById("upload-error").classList.remove("hidden");
+        }
+    });
+
+    // ===== تغییر نام =====
+    window.openRename = function (id, name) {
+        currentRenameId = id;
+        document.getElementById("rename-input").value = name;
+        document.getElementById("rename-error").classList.add("hidden");
+        document.getElementById("modal-rename").classList.remove("hidden");
+    };
+
+    document.getElementById("btn-rename-cancel").addEventListener("click", () => {
+        document.getElementById("modal-rename").classList.add("hidden");
+    });
+
+    document.getElementById("btn-rename-submit").addEventListener("click", async () => {
+        const newName = document.getElementById("rename-input").value.trim();
+        const errEl = document.getElementById("rename-error");
+        errEl.classList.add("hidden");
+
+        if (!newName) {
+            errEl.textContent = "نام جدید الزامی است.";
+            errEl.classList.remove("hidden");
+            return;
+        }
+
+        const btn = document.getElementById("btn-rename-submit");
+        btn.disabled = true;
+        btn.textContent = "در حال ذخیره...";
+
+        try {
+            const res = await fetch(`/hub/api/files/${currentRenameId}/rename/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": CSRF,
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: "new_name=" + encodeURIComponent(newName),
+            });
+            const data = await res.json();
+
+            if (data.ok) {
+                document.getElementById("modal-rename").classList.add("hidden");
+                loadFiles();
+            } else {
+                errEl.textContent = data.error || "خطا.";
+                errEl.classList.remove("hidden");
+            }
+        } catch (e) {
+            errEl.textContent = "خطا در ذخیره.";
+            errEl.classList.remove("hidden");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "ذخیره";
+        }
+    });
+
+    // ===== حذف =====
+    window.openDelete = function (id, name) {
+        currentDeleteId = id;
+        document.getElementById("delete-file-name").textContent = name;
+        document.getElementById("modal-delete").classList.remove("hidden");
+    };
+
+    document.getElementById("btn-delete-cancel").addEventListener("click", () => {
+        document.getElementById("modal-delete").classList.add("hidden");
+    });
+
+    document.getElementById("btn-delete-confirm").addEventListener("click", async () => {
+        const btn = document.getElementById("btn-delete-confirm");
+        btn.disabled = true;
+        btn.textContent = "در حال حذف...";
+
+        try {
+            const res = await fetch(`/hub/api/files/${currentDeleteId}/delete/`, {
+                method: "POST",
+                headers: { "X-CSRFToken": CSRF },
+            });
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById("modal-delete").classList.add("hidden");
+                loadFiles();
+            }
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "حذف کن";
+        }
+    });
+
+    // شروع
+    loadFiles(); 
+};
+window.initFiles();
+</script>

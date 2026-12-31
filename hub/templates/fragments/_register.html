@@ -1,0 +1,95 @@
+<div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-8 mt-10">
+    <h1 class="text-3xl font-black mb-6 text-center">ثبت‌نام در آریان هاب</h1>
+
+    <div id="formMsg" class="hidden mb-4 p-3 rounded-xl text-sm"></div>
+
+    <form id="registerForm" enctype="multipart/form-data" onsubmit="return handleRegister(event)">
+        {% csrf_token %}
+
+        <div class="space-y-4">
+            <input type="text" name="username" required placeholder="نام کاربری"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="text" name=" last_name" required placeholder="نام  last_name"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="text" name="first_name" required placeholder="نام first_name"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="email" name="email" required placeholder="ایمیل"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="password" name="password1" required placeholder="رمز عبور"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="password" name="password2" required placeholder="تکرار رمز عبور"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="text" name="phone" placeholder="شماره تماس (اختیاری)"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none">
+            <input type="file" name="image" accept="image/*"
+                   class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-sm">
+        </div>
+
+        <button type="submit" id="submitBtn"
+                class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition disabled:opacity-60 flex items-center justify-center gap-2">
+            <span id="btnText">ثبت‌نام</span>
+            <span id="btnSpinner" class="hidden w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+        </button>
+
+        <p class="text-center text-sm text-slate-500 mt-6">
+            حساب داری؟ <a href="{% url 'hub:login' %}" class="page-link text-blue-600 font-bold hover:underline">وارد شو</a>
+        </p>
+    </form>
+</div>
+
+<script>
+function handleRegister(e) {
+    e.preventDefault();
+
+    const form = document.getElementById("registerForm");
+    const btn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const btnSpinner = document.getElementById("btnSpinner");
+    const msg = document.getElementById("formMsg");
+
+    // لودینگ
+    btn.disabled = true;
+    btnText.textContent = "در حال ثبت‌نام...";
+    btnSpinner.classList.remove("hidden");
+    msg.classList.add("hidden");
+
+    // CSRF + FormData
+    const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    const formData = new FormData(form);
+
+    // AJAX
+    fetch("{% url 'hub:register' %}", {
+        method: "POST",
+        body: formData,
+        headers: {
+            "X-CSRFToken": csrfToken,
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.ok) {
+            window.location.href = data.redirect || "/hub/";
+        } else {
+            let errs = "خطا";
+            if (data.errors) errs = Object.values(data.errors).flat().join(" • ");
+            msg.classList.remove("hidden");
+            msg.classList.add("bg-red-50", "text-red-600");
+            msg.textContent = errs;
+            btn.disabled = false;
+            btnText.textContent = "ثبت‌نام";
+            btnSpinner.classList.add("hidden");
+        }
+    })
+    .catch(err => {
+        msg.classList.remove("hidden");
+        msg.classList.add("bg-red-50", "text-red-600");
+        msg.textContent = "خطا در ارتباط با سرور";
+        btn.disabled = false;
+        btnText.textContent = "ثبت‌نام";
+        btnSpinner.classList.add("hidden");
+    });
+
+    return false;
+}
+</script>

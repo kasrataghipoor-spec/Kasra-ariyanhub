@@ -1,0 +1,2934 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+    {% block content %}
+    <style>
+        .perspective-container {
+            perspective: 1000px;
+        }
+
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+            /* will-change حذف شد */
+            /* perspective حذف شد — روی .perspective-container هست */
+
+        }
+
+        .card-3d.is-tilting {
+            transition: transform 0.08s linear;
+
+        }
+
+        .card-3d h2,
+        .card-3d p {
+            transform: translateZ(35px);
+        }
+
+        .radar-pattern {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: #09090b;
+            /* Deep zinc black */
+
+            /* Base square grid */
+            background-image: linear-gradient(rgba(139, 92, 246, 0.1) 0.1em,
+                    transparent 0.1em),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.1) 0.1em, transparent 0.1em);
+            background-size: 3em 3em;
+            overflow: hidden;
+        }
+
+        /* Concentric Radar Rings */
+        .radar-pattern::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150vw;
+            /* Ensures rings cover the screen even if rotated */
+            height: 150vh;
+            transform: translate(-50%, -50%);
+            background: repeating-radial-gradient(circle,
+                    transparent 0,
+                    transparent 2.9em,
+                    rgba(139, 92, 246, 0.2) 3em);
+            z-index: 1;
+        }
+
+        /* The Sweeping Radar Beam */
+        .radar-pattern::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40em;
+            height: 40em;
+            margin-top: -20em;
+            margin-left: -20em;
+            border-radius: 50%;
+            /* Conic gradient creates the sweeping beam light */
+            background: conic-gradient(from 0deg,
+                    transparent 75%,
+                    rgba(139, 92, 246, 0.5) 100%);
+            animation: radar-spin 4s linear infinite;
+            z-index: 2;
+        }
+
+        /* Glowing Center Dot */
+        .radar-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1em;
+            height: 1em;
+            transform: translate(-50%, -50%);
+            background-color: #a78bfa;
+            border-radius: 50%;
+            z-index: 3;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        /* Animations */
+        @keyframes radar-spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0.8em 0.2em rgba(139, 92, 246, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 2em 0.5em rgba(139, 92, 246, 1);
+            }
+        }
+
+        /*
+More comprehensive version at shenanigans.shoghisimon.ca/collection/css-rain-bg/
+ */
+
+        .container::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            backdrop-filter: blur(1em) brightness(6);
+            background-image: radial-gradient(circle at 50% 50%,
+                    #0000 0,
+                    #0000 2px,
+                    hsl(0 0 4%) 2px);
+            background-size: 8px 8px;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            --c: #09f;
+            background-color: #000;
+            background-image: radial-gradient(4px 100px at 0px 235px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 235px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 117.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 252px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 252px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 126px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 150px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 150px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 75px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 253px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 253px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 126.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 204px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 204px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 102px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 134px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 134px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 67px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 179px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 179px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 89.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 299px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 299px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 149.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 215px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 215px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 107.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 281px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 281px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 140.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 158px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 158px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 79px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 210px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 210px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 105px, var(--c) 100%, #0000 150%);
+            background-size:
+                300px 235px,
+                300px 235px,
+                300px 235px,
+                300px 252px,
+                300px 252px,
+                300px 252px,
+                300px 150px,
+                300px 150px,
+                300px 150px,
+                300px 253px,
+                300px 253px,
+                300px 253px,
+                300px 204px,
+                300px 204px,
+                300px 204px,
+                300px 134px,
+                300px 134px,
+                300px 134px,
+                300px 179px,
+                300px 179px,
+                300px 179px,
+                300px 299px,
+                300px 299px,
+                300px 299px,
+                300px 215px,
+                300px 215px,
+                300px 215px,
+                300px 281px,
+                300px 281px,
+                300px 281px,
+                300px 158px,
+                300px 158px,
+                300px 158px,
+                300px 210px,
+                300px 210px,
+                300px 210px;
+            animation: hi 150s linear infinite;
+        }
+
+        @keyframes hi {
+            0% {
+                background-position:
+                    0px 220px,
+                    3px 220px,
+                    151.5px 337.5px,
+                    25px 24px,
+                    28px 24px,
+                    176.5px 150px,
+                    50px 16px,
+                    53px 16px,
+                    201.5px 91px,
+                    75px 224px,
+                    78px 224px,
+                    226.5px 350.5px,
+                    100px 19px,
+                    103px 19px,
+                    251.5px 121px,
+                    125px 120px,
+                    128px 120px,
+                    276.5px 187px,
+                    150px 31px,
+                    153px 31px,
+                    301.5px 120.5px,
+                    175px 235px,
+                    178px 235px,
+                    326.5px 384.5px,
+                    200px 121px,
+                    203px 121px,
+                    351.5px 228.5px,
+                    225px 224px,
+                    228px 224px,
+                    376.5px 364.5px,
+                    250px 26px,
+                    253px 26px,
+                    401.5px 105px,
+                    275px 75px,
+                    278px 75px,
+                    426.5px 180px;
+            }
+
+            to {
+                background-position:
+                    0px 6800px,
+                    3px 6800px,
+                    151.5px 6917.5px,
+                    25px 13632px,
+                    28px 13632px,
+                    176.5px 13758px,
+                    50px 5416px,
+                    53px 5416px,
+                    201.5px 5491px,
+                    75px 17175px,
+                    78px 17175px,
+                    226.5px 17301.5px,
+                    100px 5119px,
+                    103px 5119px,
+                    251.5px 5221px,
+                    125px 8428px,
+                    128px 8428px,
+                    276.5px 8495px,
+                    150px 9876px,
+                    153px 9876px,
+                    301.5px 9965.5px,
+                    175px 13391px,
+                    178px 13391px,
+                    326.5px 13540.5px,
+                    200px 14741px,
+                    203px 14741px,
+                    351.5px 14848.5px,
+                    225px 18770px,
+                    228px 18770px,
+                    376.5px 18910.5px,
+                    250px 5082px,
+                    253px 5082px,
+                    401.5px 5161px,
+                    275px 6375px,
+                    278px 6375px,
+                    426.5px 6480px;
+            }
+        }
+
+        /* From Uiverse.io by romeo_3200 */
+        .pattern-waves {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+
+            background: #f8fafc;
+        }
+
+        .pattern-waves::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+
+            background: repeating-radial-gradient(circle at 0% 50%,
+                    rgba(0, 0, 0, 0.04) 0px,
+                    rgba(0, 0, 0, 0.04) 2px,
+                    transparent 2px,
+                    transparent 30px);
+        }
+    </style>
+
+    <section id="home" dir="rtl"
+        class=" relative isolate overflow-visible  text-black py-20 sm:py-24 px-5 sm:px-10 max-w-7xl rounded-2xl mx-auto mt-5 w-full h-full perspective-container card-3d ">
+
+        <!-- Background -->
+
+
+
+
+
+
+
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+            <!-- Content -->
+            <div class="flex flex-col sm:items-start items-center  gap-7">
+
+                <span
+                    class="flex items-center gap-2 border border-blue-500/30 bg-blue-500/10 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
+                    <span class="size-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    ABOUT ME |
+                    <span class="text-blue-500 font-black">درباره من</span>
+                </span>
+
+                <h2 class="text-4xl sm:text-6xl font-pixel leading-tight">
+                    کسری تقی پور
+                    <span class="text-blue-500 font-pixel   ">kasra taghipoor</span>
+                </h2>
+
+                <p class="text-slate-500 text-sm sm:text-base leading-9 max-w-xl">
+                    من کسری تقی‌پور هستم؛ طراح و توسعه‌دهنده‌ای که مرز بین امنیت و زیبایی را می‌شناسد.
+                    از یک طرف با کدهای بک‌اند و فرانت‌اند، زیرساخت‌های پایدار می‌سازم؛
+                    از طرف دیگر با تست نفوذ و ابزارهای سایبری، امنیت آن‌ها را می‌سنجم.
+                    در کنارش، سئو و طراحی رابط کاربری را طوری کنار هم می‌چینم که هم موتورهای جستجو
+                    و هم کاربران، سایت را دوست داشته باشند.
+
+
+                </p>
+
+                <p class="text-slate-500 text-sm sm:text-base leading-9 max-w-xl">
+
+                    کد می‌نویسم، امنیت را تست می‌کنم، رتبه می‌گیرم و طراحی می‌کنم
+                </p>
+                <div class="flex items-center justify-center gap-2 sm:flex-row flex-col sm:w-fit w-full ">
+                    <a href="#tools"
+                        class="bg-blue-500 hover:bg-blue-400 active:scale-95 transition-all text-black font-black px-7 py-3.5 rounded-xl flex sm:w-fit w-full items-center justify-center">
+                        پروژه های من
+                    </a>
+
+                    <a href="https://github.com/kasrataghipoor-spec/"
+                        class="items-center  sm:w-fit w-full sm:justify-center justify-between whitespace-nowrap rounded-md text-sm font-medium transition-transform duration-200 ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group relative animate-rainbow cursor-pointer border-0  bg-[length:200%] text-foreground [background-clip:padding-box,border-box,border-box] [background-origin:border-box] [border:calc(0.08*1rem)_solid_transparent] before:absolute before:bottom-[-20%] before:left-1/2 before:z-[0] before:h-[20%] before:w-[60%] before:-translate-x-1/2 before:animate-rainbow before:bg-[linear-gradient(90deg,hsl(0,100%,63%),hsl(90,100%,63%),hsl(210,100%,63%),hsl(195,100%,63%),hsl(270,100%,63%))] before:[filter:blur(calc(0.8*1rem))] bg-[linear-gradient(#121213,#121213),linear-gradient(#121213_50%,rgba(18,18,19,0.6)_80%,rgba(18,18,19,0)),linear-gradient(90deg,hsl(0,100%,63%),hsl(90,100%,63%),hsl(210,100%,63%),hsl(195,100%,63%),hsl(270,100%,63%))] hover:scale-105 active:scale-95 h-13 px-4 py-2 inline-flex">
+                        <div class="flex items-center justify-between">
+                            <svg class="size-7" viewBox="0 0 438.549 438.549">
+                                <path
+                                    d="M409.132 114.573c-19.608-33.596-46.205-60.194-79.798-79.8-33.598-19.607-70.277-29.408-110.063-29.408-39.781 0-76.472 9.804-110.063 29.408-33.596 19.605-60.192 46.204-79.8 79.8C9.803 148.168 0 184.854 0 224.63c0 47.78 13.94 90.745 41.827 128.906 27.884 38.164 63.906 64.572 108.063 79.227 5.14.954 8.945.283 11.419-1.996 2.475-2.282 3.711-5.14 3.711-8.562 0-.571-.049-5.708-.144-15.417a2549.81 2549.81 0 01-.144-25.406l-6.567 1.136c-4.187.767-9.469 1.092-15.846 1-6.374-.089-12.991-.757-19.842-1.999-6.854-1.231-13.229-4.086-19.13-8.559-5.898-4.473-10.085-10.328-12.56-17.556l-2.855-6.57c-1.903-4.374-4.899-9.233-8.992-14.559-4.093-5.331-8.232-8.945-12.419-10.848l-1.999-1.431c-1.332-.951-2.568-2.098-3.711-3.429-1.142-1.331-1.997-2.663-2.568-3.997-.572-1.335-.098-2.43 1.427-3.289 1.525-.859 4.281-1.276 8.28-1.276l5.708.853c3.807.763 8.516 3.042 14.133 6.851 5.614 3.806 10.229 8.754 13.846 14.842 4.38 7.806 9.657 13.754 15.846 17.847 6.184 4.093 12.419 6.136 18.699 6.136 6.28 0 11.704-.476 16.274-1.423 4.565-.952 8.848-2.383 12.847-4.285 1.713-12.758 6.377-22.559 13.988-29.41-10.848-1.14-20.601-2.857-29.264-5.14-8.658-2.286-17.605-5.996-26.835-11.14-9.235-5.137-16.896-11.516-22.985-19.126-6.09-7.614-11.088-17.61-14.987-29.979-3.901-12.374-5.852-26.648-5.852-42.826 0-23.035 7.52-42.637 22.557-58.817-7.044-17.318-6.379-36.732 1.997-58.24 5.52-1.715 13.706-.428 24.554 3.853 10.85 4.283 18.794 7.952 23.84 10.994 5.046 3.041 9.089 5.618 12.135 7.708 17.705-4.947 35.976-7.421 54.818-7.421s37.117 2.474 54.823 7.421l10.849-6.849c7.419-4.57 16.18-8.758 26.262-12.565 10.088-3.805 17.802-4.853 23.134-3.138 8.562 21.509 9.325 40.922 2.279 58.24 15.036 16.18 22.559 35.787 22.559 58.817 0 16.178-1.958 30.497-5.853 42.966-3.9 12.471-8.941 22.457-15.125 29.979-6.191 7.521-13.901 13.85-23.131 18.986-9.232 5.14-18.182 8.85-26.84 11.136-8.662 2.286-18.415 4.004-29.263 5.146 9.894 8.562 14.842 22.077 14.842 40.539v60.237c0 3.422 1.19 6.279 3.572 8.562 2.379 2.279 6.136 2.95 11.276 1.995 44.163-14.653 80.185-41.062 108.068-79.226 27.88-38.161 41.825-81.126 41.825-128.906-.01-39.771-9.818-76.454-29.414-110.049z"
+                                    fill="#fff"></path>
+                            </svg><span class="ml-1 mr-1 text-white lg:inline p-1">گیت هاب | github</span>
+                        </div>
+                        <div class="ml-2 flex items-center gap-1 text-sm md:flex justify-center">
+                            <svg class="size-4 text-gray-500 transition-all duration-200 group-hover:text-yellow-300 mb-1"
+                                data-slot="icon" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path clip-rule="evenodd"
+                                    d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z"
+                                    fill-rule="evenodd"></path>
+                            </svg>
+                            <span
+                                class="inline-block tabular-nums tracking-wider font-display font-medium text-black dark:text-white">11</span>
+                        </div>
+                    </a>
+                </div>
+
+
+            </div>
+
+            <!-- Brand Card -->
+            <div class="relative w-full max-w-xl mx-auto   perspective-container card-3d   ">
+
+
+
+                <div style="background-image: url({% static 'kasra.png' %});"
+                    class="absolute w-full bg-cover bg-center   border border-blue-500/30 rounded-3xl shadow-2xl shadow-blue-950/20 h-150 flex flex-col items-center  text-center justify-end z-10 ">
+
+
+
+
+
+
+
+
+                    <h3 class="text-3xl sm:text-4xl font-black text-white/20   font-pixel ">
+
+
+
+                        kasra <span class="text-blue-400/20  font-pixel">taghipoor</span>
+                    </h3>
+
+
+
+
+
+
+
+
+
+                </div>
+                <div class="absolute -inset-3 bg-blue-500/10 blur-2xl rounded-3xl "></div>
+                <div style="background-image: url({% static 'kasra.png' %});"
+                    class=" -z-10 bg-cover bg-center transition-all blur-3xl  duration-500 border border-blue-500/30 rounded-3xl shadow-2xl shadow-blue-950/20 h-150 flex flex-col items-center  text-center justify-end">
+                </div>
+            </div>
+    </section>
+    <div
+        class="relative isolate overflow-hidden -z-1 text-white py-10 sm:py-14 px-5 bottom-10 sm:px-10 max-w-7xl sm:rounded-3xl rounded-none  mx-auto container  w-full h-full">
+        <div
+            class="absolute w-full h-full right-0 flex items-center justify-center z-20 top-0 sm:text-4xl text-2xl font-pixel ">
+            Programmer | hacker | Seo</div>
+        <div
+            class="absolute w-full h-full right-0 flex items-center justify-center  top-0 text-2xl font-pixel text-white/40">
+            Programmer | hacker | catlover</div>
+    </div>
+  
+    <section id="projects" dir="rtl" class=" sm:mt-20 sm:block md:mt-12 ">
+        <div class="mx-auto mb-8 flex max-w-xl flex-wrap items-center justify-center gap-5 md:mb-10"
+            id="interactive-preview">
+            <h2 id="preview-heading"
+                class="text-xl font-black tracking-tight text-slate-800 select-none sm:text-2xl dark:text-white">پروژه
+                های من
+            </h2>
+            <div id="tab-new2"
+                class="shadow-soft flex items-center gap-3.5 rounded-full border border-slate-200 bg-white py-2.5 px-2 transition-all select-none dark:border-slate-800 dark:bg-slate-900 hover:border-brand-600 cursor-pointer"
+                tabindex="0" style="transform: none;"><span
+                    class="text-brand-600 text-lg leading-none font-black sm:text-xl">دیدن +</span>
+            </div>
+        </div>
+        <div
+            class="animate-fade-up shadow-soft-xl relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900 sm:h-fit   ">
+            <div
+                class="flex items-center gap-4 border-b border-slate-200 bg-slate-100 px-4 py-3 select-none dark:border-slate-800 dark:bg-slate-950">
+                <div class="order-first flex gap-1.5">
+                    <div class="h-3 w-3 cursor-pointer rounded-full bg-red-400 transition-colors hover:bg-red-500">
+                    </div>
+                    <div
+                        class="h-3 w-3 cursor-pointer rounded-full bg-yellow-400 transition-colors hover:bg-yellow-500">
+                    </div>
+                    <div class="h-3 w-3 cursor-pointer rounded-full bg-green-400 transition-colors hover:bg-green-500">
+                    </div>
+                </div>
+                <div class="mx-auto hidden max-w-xl flex-1 items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-1 text-xs text-slate-400 lg:flex dark:border-slate-800/80 dark:bg-slate-900"
+                    dir="ltr">
+                    <div class="flex items-center gap-2 overflow-hidden whitespace-nowrap"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-globe shrink-0 text-slate-400" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                            <path d="M2 12h20"></path>
+                        </svg><span id="search-tab" lang="en" class="truncate text-slate-500 dark:text-slate-400">Search
+                            or enter web
+                            address</span></div>
+                    <button id="btncopytab" class="cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="22"
+                            height="22"
+                            viewBox="0 0 24 24"><!-- Icon from Material Symbols by Google - https://github.com/google/material-design-icons/blob/master/LICENSE -->
+                            <path fill="#888888"
+                                d="M9 18q-.825 0-1.412-.587T7 16V4q0-.825.588-1.412T9 2h9q.825 0 1.413.588T20 4v12q0 .825-.587 1.413T18 18zm0-2h9V4H9zm-4 6q-.825 0-1.412-.587T3 20V7q0-.425.288-.712T4 6t.713.288T5 7v13h10q.425 0 .713.288T16 21t-.288.713T15 22zm4-6V4z" />
+                        </svg></button>
+
+                </div><button id="tab-new1" aria-label="افزودن تب جدید"
+                    class="shrink-0 rounded-lg p-1 text-slate-500 dark:text-slate-400 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-800"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-plus" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="M12 5v14"></path>
+                    </svg></button>
+                <div class="ml-1 flex max-w-[60%] scrollbar-none items-center gap-1.5 overflow-x-auto select-none"
+                    dir="ltr">
+
+                </div>
+                <div id="newtab-container" class="flex gap-2 overflow-x-auto" dir="ltr"></div>
+            </div>
+            <div
+                class="relative h-[420px] sm:h-[500px] w-full overflow-hidden bg-white select-none dark:bg-slate-900 rounded-2xl ">
+                <div id="tab-img" dir="ltr"
+                    class="absolute inset-0 z-0 flex items-start justify-center bg-white select-none dark:bg-slate-900 overflow-y-auto overflow-x-hidden "
+                    style="opacity: 1;">
+                </div>
+            </div>
+        </div>
+    </section>
+      <section id="projects2" dir="rtl" class=" sm:mt-10 sm:block md:mt-10 relative">
+        <div
+            class="absolute w-60 lg:h-14 sm:h-13.5 h-12  top-0 z-20 flex items-start py-2 justify-center border-slate-200 border-r border-t border-l left-1/2 -translate-x-1/2 -translate-y-3.75 bg-slate-100 rounded-t-2xl text-nowrap ">
+            <h2 id="preview-heading"
+                class="text-xl font-black tracking-tight text-slate-800 select-none sm:text-2xl dark:text-white font-pixel ">
+                با چی کار می‌کنم؟
+            </h2>
+        </div>
+        <div class="mx-auto mb-8 flex max-w-xl flex-wrap items-center justify-center gap-5 md:mb-10"
+            id="interactive-preview">
+
+
+        </div>
+        <div
+            class="animate-fade-up  shadow-sm lg:shadow-lg relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900 sm:h-fit ">
+            <div
+                class="flex items-center gap-4 border-b border-slate-200 bg-slate-100 px-4 py-5 select-none dark:border-slate-800 dark:bg-slate-950 relative ">
+
+                <div class="order-first flex gap-1.5">
+                    <div class="h-3 w-3 cursor-pointer rounded-full bg-red-400 transition-colors hover:bg-red-500">
+                    </div>
+                    <div
+                        class="h-3 w-3 cursor-pointer rounded-full bg-yellow-400 transition-colors hover:bg-yellow-500">
+                    </div>
+                    <div class="h-3 w-3 cursor-pointer rounded-full bg-green-400 transition-colors hover:bg-green-500">
+                    </div>
+                </div>
+
+                <div class="ml-1 flex max-w-[60%] scrollbar-none items-center gap-1.5 overflow-x-auto select-none"
+                    dir="ltr">
+
+                </div>
+
+            </div>
+            <div class="relative w-full bg-[#fcfcfc] dark:bg-slate-900 rounded-2xl px-3 sm:px-5 py-4 mt-5">
+
+                <!-- بخش ۱: وب پایه -->
+                <div
+                    class="flex flex-row-reverse items-center gap-3 before:content-[''] before:block before:flex-1 before:h-[1.5px] before:bg-[#979690] font-pixel text-xl sm:text-2xl mb-4">
+                    وب پایه
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 max-w-[32rem] gap-4 sm:gap-5">
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        HTML
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 32 32">
+                                <path fill="#e44f26" d="M5.902 27.201L3.655 2h24.69l-2.25 25.197L15.985 30z" />
+                                <path fill="#f1662a" d="m16 27.858l8.17-2.265l1.922-21.532H16z" />
+                                <path fill="#ebebeb"
+                                    d="M16 13.407h-4.09l-.282-3.165H16V7.151H8.25l.074.83l.759 8.517H16zm0 8.027l-.014.004l-3.442-.929l-.22-2.465H9.221l.433 4.852l6.332 1.758l.014-.004z" />
+                                <path fill="#fff"
+                                    d="M15.989 13.407v3.091h3.806l-.358 4.009l-3.448.93v3.216l6.337-1.757l.046-.522l.726-8.137l.076-.83zm0-6.256v3.091h7.466l.062-.694l.141-1.567l.074-.83z" />
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        CSS
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 32 32">
+                                <path fill="#1572b6" d="M5.902 27.201L3.656 2h24.688l-2.249 25.197L15.985 30z" />
+                                <path fill="#33a9dc" d="m16 27.858l8.17-2.265l1.922-21.532H16z" />
+                                <path fill="#fff"
+                                    d="M16 13.191h4.09l.282-3.165H16V6.935h7.75l-.074.829l-.759 8.518H16z" />
+                                <path fill="#ebebeb"
+                                    d="m16.019 21.218l-.014.004l-3.442-.93l-.22-2.465H9.24l.433 4.853l6.331 1.758l.015-.004z" />
+                                <path fill="#fff"
+                                    d="m19.827 16.151l-.372 4.139l-3.447.93v3.216l6.336-1.756l.047-.522l.537-6.007z" />
+                                <path fill="#ebebeb"
+                                    d="M16.011 6.935v3.091H8.545l-.062-.695l-.141-1.567l-.074-.829zM16 13.191v3.091h-3.399l-.062-.695l-.14-1.567l-.074-.829z" />
+                            </svg></span>
+                    </button>
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-10 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Tailwind
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 32 32"><!-- Icon from VSCode Icons by Roberto Huertas - https://github.com/vscode-icons/vscode-icons/blob/master/LICENSE -->
+                                <path fill="#44a8b3"
+                                    d="M9 13.7q1.4-5.6 7-5.6c5.6 0 6.3 4.2 9.1 4.9q2.8.7 4.9-2.1q-1.4 5.6-7 5.6c-5.6 0-6.3-4.2-9.1-4.9q-2.8-.7-4.9 2.1m-7 8.4q1.4-5.6 7-5.6c5.6 0 6.3 4.2 9.1 4.9q2.8.7 4.9-2.1q-1.4 5.6-7 5.6c-5.6 0-6.3-4.2-9.1-4.9q-2.8-.7-4.9 2.1" />
+                            </svg></span>
+                    </button>
+                    <button
+                        class="wfull h-11 flex items-center justify-center gap-2 py-1 px-10 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl col-span-2 text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Bootstrap
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256"><!-- Icon from Skill Icons by tandpfun - https://github.com/tandpfun/skill-icons/blob/main/LICENSE -->
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="url(#SVGtPi1tbIZ)" rx="60" />
+                                    <g filter="url(#SVGdbVvXblu)">
+                                        <path fill="url(#SVG5Sg75HMc)"
+                                            d="M131.97 196.157c29.676 0 47.559-14.531 47.559-38.497c0-18.117-12.759-31.232-31.706-33.309v-.754c13.92-2.265 24.843-15.192 24.843-29.628c0-20.57-16.239-33.969-40.986-33.969H76v136.157zM97.653 77.267h28.807c15.66 0 24.553 6.983 24.553 19.627c0 13.493-10.343 21.041-29.096 21.041H97.653zm0 101.623v-44.819h28.613c20.494 0 31.127 7.548 31.127 22.268c0 14.719-10.343 22.551-29.87 22.551z" />
+                                        <path stroke="#fff" stroke-width="2"
+                                            d="M131.97 196.157c29.676 0 47.559-14.531 47.559-38.497c0-18.117-12.759-31.232-31.706-33.309v-.754c13.92-2.265 24.843-15.192 24.843-29.628c0-20.57-16.239-33.969-40.986-33.969H76v136.157zM97.653 77.267h28.807c15.66 0 24.553 6.983 24.553 19.627c0 13.493-10.343 21.041-29.096 21.041H97.653zm0 101.623v-44.819h28.613c20.494 0 31.127 7.548 31.127 22.268c0 14.719-10.343 22.551-29.87 22.551z" />
+                                    </g>
+                                    <defs>
+                                        <linearGradient id="SVGtPi1tbIZ" x1="0" x2="256" y1="0" y2="256"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#9013fe" />
+                                            <stop offset="1" stop-color="#6b11f4" />
+                                        </linearGradient>
+                                        <linearGradient id="SVG5Sg75HMc" x1="85.793" x2="148.541" y1="68.962"
+                                            y2="175.084" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#fff" />
+                                            <stop offset="1" stop-color="#f1e5fc" />
+                                        </linearGradient>
+                                        <filter id="SVGdbVvXblu" width="137.529" height="170.157" x="59" y="47"
+                                            color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+                                            <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                                            <feColorMatrix in="SourceAlpha" result="hardAlpha"
+                                                values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
+                                            <feOffset dy="4" />
+                                            <feGaussianBlur stdDeviation="8" />
+                                            <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0" />
+                                            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_158_100" />
+                                            <feBlend in="SourceGraphic" in2="effect1_dropShadow_158_100"
+                                                result="shape" />
+                                        </filter>
+                                    </defs>
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-60  h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        JAVA SCRIPT
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 32 32">
+                                <path fill="#f5de19" d="M2 2h28v28H2z" />
+                                <path
+                                    d="M20.809 23.875a2.87 2.87 0 0 0 2.6 1.6c1.09 0 1.787-.545 1.787-1.3c0-.9-.716-1.222-1.916-1.747l-.658-.282c-1.9-.809-3.16-1.822-3.16-3.964c0-1.973 1.5-3.476 3.853-3.476a3.89 3.89 0 0 1 3.742 2.107L25 18.128A1.79 1.79 0 0 0 23.311 17a1.145 1.145 0 0 0-1.259 1.128c0 .789.489 1.109 1.618 1.6l.658.282c2.236.959 3.5 1.936 3.5 4.133c0 2.369-1.861 3.667-4.36 3.667a5.06 5.06 0 0 1-4.795-2.691Zm-9.295.228c.413.733.789 1.353 1.693 1.353c.864 0 1.41-.338 1.41-1.653v-8.947h2.631v8.982c0 2.724-1.6 3.964-3.929 3.964a4.085 4.085 0 0 1-3.947-2.4Z" />
+                            </svg></span>
+                    </button>
+                </div>
+
+                <!-- بخش ۲: زبان‌های برنامه‌نویسی -->
+                <div
+                    class="flex flex-row-reverse items-center gap-3 before:content-[''] before:block before:flex-1 before:h-[1.5px] before:bg-[#979690] font-pixel text-xl sm:text-2xl mt-8 mb-4">
+                    محیط کار من
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 max-w-[32rem] gap-4 sm:gap-5">
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        python
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 24 24">
+                                <path fill="#0288d1"
+                                    d="M9.86 2A2.86 2.86 0 0 0 7 4.86v1.68h4.29c.39 0 .71.57.71.96H4.86A2.86 2.86 0 0 0 2 10.36v3.781a2.86 2.86 0 0 0 2.86 2.86h1.18v-2.68a2.85 2.85 0 0 1 2.85-2.86h5.25c1.58 0 2.86-1.271 2.86-2.851V4.86A2.86 2.86 0 0 0 14.14 2zm-.72 1.61c.4 0 .72.12.72.71s-.32.891-.72.891c-.39 0-.71-.3-.71-.89s.32-.711.71-.711" />
+                                <path fill="#fdd835"
+                                    d="M17.959 7v2.68a2.85 2.85 0 0 1-2.85 2.859H9.86A2.85 2.85 0 0 0 7 15.389v3.75a2.86 2.86 0 0 0 2.86 2.86h4.28A2.86 2.86 0 0 0 17 19.14v-1.68h-4.291c-.39 0-.709-.57-.709-.96h7.14A2.86 2.86 0 0 0 22 13.64V9.86A2.86 2.86 0 0 0 19.14 7zM8.32 11.513l-.004.004l.038-.004zm6.54 7.276c.39 0 .71.3.71.89a.71.71 0 0 1-.71.71c-.4 0-.72-.12-.72-.71s.32-.89.72-.89" />
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class=" w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        vscode
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32.26" height="32"
+                                viewBox="0 0 256 254"><!-- Icon from SVG Logos by Gil Barbara - https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt -->
+                                <defs>
+                                    <linearGradient id="SVG6Q5wMbNQ" x1="50%" x2="50%" y1="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#fff" />
+                                        <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                                    </linearGradient>
+                                    <path id="SVGWhZ12djk"
+                                        d="M180.828 252.605a15.87 15.87 0 0 0 12.65-.486l52.501-25.262a15.94 15.94 0 0 0 9.025-14.364V41.197a15.94 15.94 0 0 0-9.025-14.363l-52.5-25.263a15.88 15.88 0 0 0-18.115 3.084L74.857 96.35l-43.78-33.232a10.614 10.614 0 0 0-13.56.603L3.476 76.494c-4.63 4.211-4.635 11.495-.012 15.713l37.967 34.638l-37.967 34.637c-4.623 4.219-4.618 11.502.012 15.714l14.041 12.772a10.614 10.614 0 0 0 13.56.604l43.78-33.233l100.507 91.695a15.85 15.85 0 0 0 5.464 3.571m10.464-183.649l-76.262 57.889l76.262 57.888z" />
+                                </defs>
+                                <mask id="SVGSAQ58H2f" fill="#fff">
+                                    <use href="#SVGWhZ12djk" />
+                                </mask>
+                                <path fill="#0065a9"
+                                    d="M246.135 26.873L193.593 1.575a15.885 15.885 0 0 0-18.123 3.08L3.466 161.482c-4.626 4.219-4.62 11.502.012 15.714l14.05 12.772a10.625 10.625 0 0 0 13.569.604L238.229 33.436c6.949-5.271 16.93-.315 16.93 8.407v-.61a15.94 15.94 0 0 0-9.024-14.36"
+                                    mask="url(#SVGSAQ58H2f)" />
+                                <path fill="#007acc"
+                                    d="m246.135 226.816l-52.542 25.298a15.89 15.89 0 0 1-18.123-3.08L3.466 92.207c-4.626-4.218-4.62-11.502.012-15.713l14.05-12.773a10.625 10.625 0 0 1 13.569-.603l207.132 157.135c6.949 5.271 16.93.315 16.93-8.408v.611a15.94 15.94 0 0 1-9.024 14.36"
+                                    mask="url(#SVGSAQ58H2f)" />
+                                <path fill="#1f9cf0"
+                                    d="M193.428 252.134a15.89 15.89 0 0 1-18.125-3.083c5.881 5.88 15.938 1.715 15.938-6.603V11.273c0-8.318-10.057-12.483-15.938-6.602a15.89 15.89 0 0 1 18.125-3.084l52.533 25.263a15.94 15.94 0 0 1 9.03 14.363V212.51c0 6.125-3.51 11.709-9.03 14.363z"
+                                    mask="url(#SVGSAQ58H2f)" />
+                                <path fill="url(#SVG6Q5wMbNQ)" fill-opacity=".25"
+                                    d="M180.828 252.605a15.87 15.87 0 0 0 12.65-.486l52.5-25.263a15.94 15.94 0 0 0 9.026-14.363V41.197a15.94 15.94 0 0 0-9.025-14.363L193.477 1.57a15.88 15.88 0 0 0-18.114 3.084L74.857 96.35l-43.78-33.232a10.614 10.614 0 0 0-13.56.603L3.476 76.494c-4.63 4.211-4.635 11.495-.012 15.713l37.967 34.638l-37.967 34.637c-4.623 4.219-4.618 11.502.012 15.714l14.041 12.772a10.614 10.614 0 0 0 13.56.604l43.78-33.233l100.506 91.695a15.9 15.9 0 0 0 5.465 3.571m10.464-183.65l-76.262 57.89l76.262 57.888z"
+                                    mask="url(#SVGSAQ58H2f)" />
+                            </svg></span>
+                    </button>
+                    <button
+                        class=" w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        GitHub
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256"><!-- Icon from Skill Icons by tandpfun - https://github.com/tandpfun/skill-icons/blob/main/LICENSE -->
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#f4f2ed" rx="60" />
+                                    <path fill="#161614"
+                                        d="M128.001 30C72.779 30 28 74.77 28 130.001c0 44.183 28.653 81.667 68.387 94.89c4.997.926 6.832-2.169 6.832-4.81c0-2.385-.093-10.262-.136-18.618c-27.82 6.049-33.69-11.799-33.69-11.799c-4.55-11.559-11.104-14.632-11.104-14.632c-9.073-6.207.684-6.079.684-6.079c10.042.705 15.33 10.305 15.33 10.305c8.919 15.288 23.394 10.868 29.1 8.313c.898-6.464 3.489-10.875 6.349-13.372c-22.211-2.529-45.56-11.104-45.56-49.421c0-10.918 3.906-19.839 10.303-26.842c-1.039-2.519-4.462-12.69.968-26.464c0 0 8.398-2.687 27.508 10.25c7.977-2.215 16.531-3.326 25.03-3.364c8.498.038 17.06 1.149 25.051 3.365c19.087-12.939 27.473-10.25 27.473-10.25c5.443 13.773 2.019 23.945.98 26.463c6.412 7.003 10.292 15.924 10.292 26.842c0 38.409-23.394 46.866-45.662 49.341c3.587 3.104 6.783 9.189 6.783 18.519c0 13.38-.116 24.149-.116 27.443c0 2.661 1.8 5.779 6.869 4.797C199.383 211.64 228 174.169 228 130.001C228 74.771 183.227 30 128.001 30M65.454 172.453c-.22.497-1.002.646-1.714.305c-.726-.326-1.133-1.004-.898-1.502c.215-.512.999-.654 1.722-.311c.727.326 1.141 1.01.89 1.508m4.919 4.389c-.477.443-1.41.237-2.042-.462c-.654-.697-.777-1.629-.293-2.078c.491-.442 1.396-.235 2.051.462c.654.706.782 1.631.284 2.078m3.374 5.616c-.613.426-1.615.027-2.234-.863c-.613-.889-.613-1.955.013-2.383c.621-.427 1.608-.043 2.236.84c.611.904.611 1.971-.015 2.406m5.707 6.504c-.548.604-1.715.442-2.57-.383c-.874-.806-1.118-1.95-.568-2.555c.555-.606 1.729-.435 2.59.383c.868.804 1.133 1.957.548 2.555m7.376 2.195c-.242.784-1.366 1.14-2.499.807c-1.13-.343-1.871-1.26-1.642-2.052c.235-.788 1.364-1.159 2.505-.803c1.13.341 1.871 1.252 1.636 2.048m8.394.932c.028.824-.932 1.508-2.121 1.523c-1.196.027-2.163-.641-2.176-1.452c0-.833.939-1.51 2.134-1.53c1.19-.023 2.163.639 2.163 1.459m8.246-.316c.143.804-.683 1.631-1.864 1.851c-1.161.212-2.236-.285-2.383-1.083c-.144-.825.697-1.651 1.856-1.865c1.183-.205 2.241.279 2.391 1.097" />
+                                </g>
+                            </svg></span>
+                    </button>
+                    <button
+                        class=" w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        cmd
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 48 48"><!-- Icon from IconPark by ByteDance - https://github.com/bytedance/IconPark/blob/master/LICENSE -->
+                                <g fill="none" stroke-linejoin="round" stroke-width="4">
+                                    <rect width="40" height="32" x="4" y="8" fill="#2F88FF" stroke="#000" rx="2" />
+                                    <path stroke="#fff" stroke-linecap="round" d="M12 18L19 24L12 30" />
+                                    <path stroke="#fff" stroke-linecap="round" d="M23 32H36" />
+                                </g>
+                            </svg></span>
+                    </button>
+                    <button
+                        class="w-60  h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Cloudflare
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 32 32"><!-- Icon from VSCode Icons by Roberto Huertas - https://github.com/vscode-icons/vscode-icons/blob/master/LICENSE -->
+                                <path fill="#fff" d="m27.386 15.826l-3.253-.756l-.58-.232l-14.93.116v7.203l18.763.058z"
+                                    class="a" />
+                                <path fill="#f48120"
+                                    d="M21.287 21.518a1.66 1.66 0 0 0-.174-1.51a1.8 1.8 0 0 0-1.22-.639l-10.108-.116c-.058 0-.116-.058-.174-.058a.11.11 0 0 1 0-.175c.058-.116.116-.174.232-.174l10.166-.116a3.66 3.66 0 0 0 2.962-2.207l.581-1.51c0-.059.058-.117 0-.175a6.62 6.62 0 0 0-12.721-.697a3.17 3.17 0 0 0-2.092-.581a3.026 3.026 0 0 0-2.672 2.672a3.2 3.2 0 0 0 .058 1.046a4.24 4.24 0 0 0-4.124 4.24a2.4 2.4 0 0 0 .058.64a.185.185 0 0 0 .174.174H20.88c.116 0 .233-.058.233-.175z"
+                                    class="b" />
+                                <path fill="#faad3f"
+                                    d="M24.482 15.012h-.29c-.059 0-.117.058-.175.116l-.407 1.395a1.66 1.66 0 0 0 .175 1.51a1.8 1.8 0 0 0 1.22.639l2.149.116c.058 0 .116.058.174.058a.11.11 0 0 1 0 .174c-.058.117-.116.175-.232.175l-2.208.116a3.66 3.66 0 0 0-2.962 2.207l-.116.523c-.058.058 0 .174.116.174h7.668a.154.154 0 0 0 .174-.174a6.3 6.3 0 0 0 .232-1.51a5.554 5.554 0 0 0-5.518-5.519"
+                                    class="c" />
+                            </svg></span>
+                    </button>
+                </div>
+
+                <!-- بخش ۳: فریم‌ورک و لایبرری -->
+                <div
+                    class="flex flex-row-reverse items-center gap-3 before:content-[''] before:block before:flex-1 before:h-[1.5px] before:bg-[#979690] font-pixel text-xl sm:text-2xl mt-8 mb-4">
+                    فریم‌ورک و لایبرری
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 max-w-[32rem] gap-4 sm:gap-5">
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        flask
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#f4f2ed" rx="60" />
+                                    <path fill="#000"
+                                        d="M89.778 193.926c-7.238-5.693-14.96-11.151-20.235-18.837c-11.102-13.554-19.65-29.247-25.494-45.737c-3.532-10.724-4.741-22.22-9.295-32.53c-4.763-7.487.817-15.671 9.018-18.051c3.651-.701 10.072-4.145 2.322-1.684c-6.948 5.098-7.62-4.627-.496-5.243c4.862-.646 6.652-4.627 4.99-8.21c-5.22-3.404 12.656-7.145 3.662-12.223c-9.37-10.11 13.106-12.055 7.56-.575c-1.327 8.829 15.706-1.618 11.754 8.577c4.017 4.896 15.042 1.114 14.768 7.983c5.852.402 7.86 5.325 13.353 5.703c5.693 2.571 16.013 4.597 17.95 11.012c-5.648 4.472-18.726-9.236-19.355 3.141c1.706 18.285 1.272 37.121 7.962 54.533c3.164 10.543 10.835 18.843 17.762 27.054c6.629 8.042 15.607 13.704 24.758 18.471c8.028 3.786 16.682 6.297 25.431 7.872c3.548-2.714 9.813-12.804 15.349-8.549c.262 4.781-10.987 9.994-.53 9.465c6.141-1.852 10.4 4.75 15.457-1.205c4.659 5.518 19.364-3.526 16.049 7.754c-4.482 2.892-11.02 1.144-15.509 5.122c-7.403-3.697-13.296 3.309-21.491 2.423c-9.101 1.63-18.36 2.288-27.587 2.302c-15.137-1.196-30.595-1.7-44.995-6.97c-8.112-2.357-16.029-6.977-23.158-11.598m12.784 5.539c7.921 3.426 15.667 7.036 24.348 8.125c13.773 1.916 27.996 4.862 41.818 2.175c-6.256-2.825-12.723 1.1-18.956-2.02c-7.474 1.608-15.496-.41-23.094-1.404c-8.642-3.849-17.967-6.495-26.059-11.492c-10.112-3.693 5.229 4.737 7.96 5.419c6.321 3.588-6.951-1.839-8.822-3.33c-5.294-2.97-5.969-2.349-.524.667c1.096.641 2.18 1.314 3.329 1.86m-15.073-10.652c7.676 2.844-.034-5.397-3.551-4.919c-1.559-2.703-5.954-4.411-2.853-5.864c-5.578 1.937-5.843-7.363-8.465-6.034c-5.9-1.863-2.296-8.464-9.325-12.517c-.642-4.271-6.983-7.975-9.006-14.417c-.893-3.298-7.164-12.77-3.312-3.955c3.28 8.486 9.051 15.753 13.854 23.011c3.73 6.911 8.133 14.134 14.925 18.446c2.29 2.196 4.5 5.561 7.733 6.249m-22.113-24.278c.268-1.159 1.404 2.509 0 0m31.306 27.687c1.7-.761-2.445-.959 0 0m4.167 1.52c-.432-2.099-1.903 1.173 0 0m5.215 2.175c2.483-2.364-3.827-1.49 0 0m8.94 4.983c1.509-2.231-4.83-.842 0 0m-17.166-11.967c3.856-2.495-4.982-.034 0 0m3.912 1.951c-.109-1.319-1.394.591 0 0m19.556 12.206c3.143 1.984 18.357 4.348 8.831.813c-1.594.336-17.665-4.545-8.831-.813m-31.045-24.179c-.306-1.323-4.88-1.46 0 0m9.104 5.306c2.369-1.652-4.918-1.275 0 0m7.657 4.695c3.4-1.282-5.515-1.288 0 0m-20.466-14.035c3.69 2.829 14.877.362 5.65-1.689c-4.2-2.239-13.666-3.771-7.214 1.35zm25.653 15.656c1.536-2.618-6.444-1.495 0 0m-7.795-6.195c9.02 2.552-7.585-5.704-2.226-.939l1.188.538zm15.628 9.033c8.543.082-7.716-1.178 0 0m-36.773-23.437c-.333-1.591-2.108.134 0 0m51.223 31.543c.228-2.874-2.787 2.138 0 0m-36.644-22.615c-.517-1.513-2.67-.062 0 0m-13.768-9.926c4.904-.295-6.715-2.161 0 0m-16.31-10.543c-.61-2.351-5.337-4.226 0 0m42.818 27.174c-.899-1.025-.423.224 0 0m26.651 16.355c-.085-1.566-1.451.592 0 0m-29.01-18.791c.48-2.017-4.182-.611 0 0m-19.855-12.583c3.649-.391-5.845-2.467 0 0m33.586 20.87c5.686-2.253-5.541-1.1 0 0m-17.47-11.859c6.553.845-7.797-4.457-1.438-.475zm22.774 14.003c6.118-3.658 4.101 8.564 10.38 1.032c6.193-4.522-5.349 5.591 2.284.807c5.52-3.692 13.673 1.75 18.824 3.525c3.704-.182 7.304 3.203 11.102 1.144c7.309-1.969-14.294-2.92-8.631-6.413c-6.689 1.946-11.63-2.321-14.921-6.605c-7.503-1.733-16.177-5.568-19.921-12.207c-1.527-2.493 2.205.351-1.318-3.724c-4.521-4.021-6.778-8.585-9.813-13.473c-3.626-1.934-4.048-7.627-4.414-.191c.028-4.693-4.378-7.852-5.453-6.539c-.019-4.519 4.715-2.254 1.401-5.598c-.713-4.684-3.062-9.566-3.768-14.855c-1.097-2.549-.155-8.009-3.744-2.238c-1.308 6.1-.434-7.495 1.599-3.012c2.67-4.575-.958-4.037-1.106-3.402c1.738-3.859 1.1-9.334-.454-7.246c.926-4.091 1.464-15.055-1.387-13.112c1.728-4.278 3.277-19.575-4.224-13.743c-3.04.043-8.303 1.104-10.792 2.341c7.802 4.3-.784 1.553-3.96.87c-.414 3.98-3.56 2.258-7.49 2.297c6.277.777-3.056 6.42-6.657 4.228c-4.677 2.235 4.036 7.814.093 9.539c.485 2.601-7.164-.939-6.563 5.067c-4.54-1.91-.625 7.124 1.646 4.069c7.722 2.09 5.436 6.854 5.633 11.38c-1.259 2.638-6.212-6.199-1.104-5.789c-4.03-6.547-4.458-2.367-7.807.675c-.779.22 8.543 4.327 2.693 6.358c5.146.794 5.293 5.297 6.34 8.147c3.094 3.222 2.46-3.557 6.162.314c-2.342-3.449-12.406-9.719-4.303-7.708c-.043-3.472-1.466-6.271 1.017-6.203c2.458-4.452-2.575 10.977 2.966 5.319c1.534-.67 1.914-4.458 4.672.357c4.004 3.94 1.446 6.795-4.203 3.187c1.01 3.429 7.557 4.654 6.327 10.016c1.304 4.715 3.129 2.979 4.719 2.706c1.248 4.582 1.956 1.213 2.015-.968c5.713 1.223 4.375 4.6 6.162 6.959c3.936 1.777-5.634-12.044 1.124-4.156c7.11 6.42 2.666 9.1-3.714 8.071c4.038-.326 5.34 5.46 10.392 5.257c4.606 2.191 7.725 10.608-.215 7.104c-2.754-2.483-12.5-5.546-4.54-.823c7.352 3.404 13.191 5.441 20.282 9.714c5.074 3.623 7.266 7.772 9.19 8.593c-4.265 2.037-12.853-1.626-6.476-2.749c-3.977-.724-8.451-2.736-4.641 2.22c3.239 2.705 11.477 2.418 12.954 2.724c-1.252 2.759-3.4 2.978.051 3.192c-3.85 2.052 1.234 2.369 1.591 3.542m-7.873-22.234c-2.343-2.45-2.948-7.039-.416-3.046c1.298.521 4.16 7.498.416 3.046m25.641 16.287c1.461-.095.042 1.11 0 0m-29.34-22.294c-.09-3.704.847 2.856 0 0m-2.548-3.429c-2.947-5.693 3.714 1.612 0 0m-30.883-21.315c1.731-.462.852 2.961 0 0m24.579 13.322c1.063-3.992 1.249 3.35 0 0m-17.364-12.073c-1.224-2.203 2.56 2.066 0 0m14.902 4.777c-2.792-6.255 1.976-3.417.617 1.025zm-25.699-17.139c-1.248-2.051-3.312-8.072-2.648-9.91c.602 2.993 6.366 12.881 2.828 4.096c-3.91-7.364 4.673 2.391 5.556 4.227c.411 1.828-2.412-.499-.5 3.786c-3.488-4.878-2.059 2.694-5.236-2.199m-7.942-5.472c.327-4.771 1.818 3.271 0 0m3.573 1.229c1.704-3.6 2.89 5.02 0 0m-8.594-6.648c-2.957-2.938-5.097-5.646.138-1.823c2.017.079-4.481-6.16.486-1.981c5.223.952 2.58 8.564-.624 3.804m4.514-.118c1.717-1.701.912 1.676 0 0m2.778.891c-2.604-4.88 3.16 2.046 0 0m-5.522-5.277c-8.596-7.65 10.801 4 1.404 1.418zm24.629 14.31c-3.72-2.23-.986-15.702.282-6.488c3.617-1.17-.2 4.758 2.498 4.703c-.425 3.74-1.632 5.085-2.78 1.785m9.109 5.384c.365-4.06.768 2.776 0 0m-1.582-1.564c.41-1.734.042 2.043 0 0m-30.47-20.644c-5.522-7.619 16.05 7.707 3.537 1.933c-1.307-.342-2.88-.464-3.537-1.933m17.542 9.301c-.522-6.415 1.167 1.063 0 0m13.319 8.544c1.03-3.655.077 2.417 0 0m-30.015-20.753c3.282-.702 13.602 5.765 4.125 1.847c-1.053-1.165-3.298-.636-4.125-1.847m28.185 14.048c.35-6.56 1.959-3.919.012.939zm-25.742-16.33c1.338-1.962-3.55-8.87.705-2.478c1.838 1.461 5.322 2.447 2.246 3.062c4.838 4.268-1.18 1.156-2.95-.584m24.348 14.281c.924-7.473.815 4.378 0 0M69.67 99.463c1.02-.437.539 1.361 0 0m6.35 3.78c1.635-3.43 3.015 3.825 0 0m17.914 9.965c-.017-1.317.338 1.916 0 0m-1.037-2.297c-2.487-6.134 2.313 3.248 0 0m-1.527-4.022c-.417-2.535 1.418 3.184 0 0m2.485-4.039c-1.707-3.007 2.154-13.25 2.585-6.897c-1.8 4.95-.52 7.719.737 1.08c2.32-5.226-.501 10.311-3.322 5.817m2.553-15.234c.744-.913.165 1.1 0 0m-4.264 84.022c-1.011-.883.127.562 0 0m8.784 4.444c4.886 1.253 4.861-.761.445-1.359c-2.375-2.21-9.87-4.553-3.162-.274c.445 1.125 1.848 1.099 2.717 1.633M83.58 164.559c2.692 2.007 10.14 5.689 3.835.764c2.125-2.47-4.069-3.784-2.014-5.436c-5.227-3.198-4.123-2.914-.462-2.813c-6.28-2.808.907-2.598.569-4.036c-2.422-.479-12.03-4.271-6.378.311c-5.746-2.929-1.37 1.092-3.106.667c-5.875-1.603 5.233 4.474-.933 2.966c3.37 2.671 9.073 6.842 1.425 2.827c-1.008 1.45 5.473 3.649 7.064 4.75m9.187 5.278c11.171 3.599-5.477-4.398 0 0m47.029 28.49c.144-2.216-1.526 1.891 0 0m4.834 2.035c2.577-2.498.105 3.978 4.271-.612c.045-3.285-.129-5.226-4.787-1.235c-1.284.712-1.857 3.74.516 1.847M67.9 152.174c-.792-3.112-5.548-3.096 0 0m5.161 3.382c-1.916-3.178-6.839-2.877 0 0m29.364 17.709c2.867 2.546 13.168 1.868 3.483.313c-1.435-2.121-9.109-1.61-3.483-.313m40.367 24.929c4.412-3.702-4.276 1.652 0 0m9.176 6.306c.028-1.188-1.901.521 0 0m.015-1.663c4.886-5.177-4.735.306 0 0m-96.778-61.292c-4.165-5.942-2.59-8.613-6.605-13.464c-.76-3.71-6.89-12.13-3.17-3.21c3.406 5.216 4.419 13.293 9.775 16.674m95.245 59.646c8.989-5.81-3.69-2.531 0 0m6.862 2.689c4.502-3.866-2.847-.809 0 0M66.37 145.606c1.288-1.917-3.328-.246 0 0m89.509 56.438c4.359-2.81-1.004-2.379-.79.259zM96.725 164.76c-.15-1.898-2.301.161 0 0m3.656 2.103c-1.162-2.349-1.786.369 0 0m62.491 37.08c5.584-4.028-3.385-.771-1.172.763zm-2.138-1.033c4.549-3.812-4.803 1.689 0 0m10.925 7.275c3.054-2.045-3.711-.662 0 0m-102.49-65.962c4.095.918 16.361 10.083 9.125.634c-3.707-1.097-1.484-10.157-5.264-8.553c2.537 4.239 2.087 6.043-3.24 3.371c-6.696-3.269-3.763 1.619-2.455 2.967c-1.783.405 2.36 1.547 1.835 1.581m-18.651-14.73c.733-3.031-6.749-16.677-3.533-6.837c1.16 2.061 1.043 5.967 3.533 6.837m34.234 21.106c-2.108-1.763-.1-.249 0 0m5.192 1.209c-.003-3.212-5.739-1.304 0 0m44.987 28.36c-.858-2.194-3.392-.051 0 0m2.16 1.578c-.319-1.228-1.246.237 0 0m17.831 11.231c1.715-1.267-2.14-.161 0 0m-95.087-61.105c4.905-1.9-5.256-1.355 0 0m71.135 44.816c-.054-3.176-3.127.787 0 0m-73.073-49.333c3.15-1.064-2.915-.701 0 0m9.145 4.431c-.057-1.044-.967.395 0 0m111.551 68.404c4.052-.821 13.285 2.062 14.778-1.074c-4.921-.12-17.024-3.472-17.597.8l1.078.169zM69.949 132.518c.07-3.218-2.51-.12 0 0m-24.046-16.68c-1.093-6.132-4.154-.928 0 0m5.734 1.441c.07-1.969-5.249-1.772 0 0m3.277 1.609c-.948-.767-.742.97 0 0m20.619 13.227c.97-.891-2.299-.66 0 0M52.73 115.259c-.554-4.631-6.641-.694 0 0m-11.756-7.628c-.167-2.138-1.146.806 0 0m1.749-1.321c-.286-2.534-1.502.322 0 0m9.662 5.767c4.085-1.605-7.442-3.319-.835-.303zm129.308 79.872c2.615-2.397-3.323-.741 0 0m15.622 8.098c1.048-3.1-2.639.408 0 0M53.373 107.013c.43-2.998-3.24.595 0 0m-13.746-9.21c-.739-4.233-.638-11.664 6.425-9.153c-9.428 1.872 6.526 11.719 4.511 3.945c3.965.194 7.756-2.343 5.675 1.507c7.811-.863 13.227-7.636 20.772-6.687c5.877-.778 12.303-1.368 18.636-3.733c5.207-.376 10.22-5.982 7.366-9.305c-7.101-.6-14.535.288-22.384 1.848c-8.697 1.808-16.597 5.243-25.373 6.718c-8.554 1.149 1.72 3.165-.73 3.615c-4.463 1.548 5.323 2.593-.578 4.225c-3.645-.693-7.439-1.945-5.882-5.786c-8.194 1.063-15.393 4.464-8.92 12.802zM59.37 87.748c1.921-7.078 10.293 5.823 3.15.94c-.854-.639-2.257-1.16-3.15-.94m.374-3.432c2.773-2.065 1.474 1.158 0 0m3.52.056c.251-3.256 8.06 1.724 1.288 1.173zm4.817-1.936c1.759-2.055.505 1.828 0 0m1.232-.825c2.928-3.519 16.584-2.246 6.589-.343c-2.68-2.017-4.733 1.189-6.59.343m17.821-2.747c-.445-9.612 8.854 3.415 0 0m5.057-.028c1.849-4.844 7.174-1.944.855-.973c.138.515-.185 2.5-.855.973m-40.812 25.691c5.524-3.383-5.864-2.935 0 0m4.084 1.134c1.937-2.059-4.208-.835 0 0m-12.034-8.54c3.156-2.425-3.735-.922 0 0m163.107 102.04c.092-2.813-2.412 1.267 0 0m-16.573-11.311c.471-3.238-2.13.283 0 0m21.131 12.401c4.413.015 13.371-1.37 3.769-1.366c-1.507.235-8.779.185-3.769 1.366M59.056 103.676c3.571-.245 5.588-3.94-.69-3.727c-9.731-1.007 8.584 3.332-1.25 2.091c-1.32.875 1.863 1.878 1.94 1.636m3.145 1.592c-.373-2.293-1.104 1.219 0 0m3.731-9.949c1.55-1.922-2.144-.514 0 0M54.055 75.465c6.374-2.168 15.09-4.605 18.1 1.068c-3.063-3.687-1.236-7.316 1.656-1.926c4.091 5.454 6.139-2.48 3.478-4.31c3.032 3.768 6.48 5.548 2.03.239c4.837-5.818-9.683.761-12.983.695c-1.588.713-16.394 3.776-12.281 4.234m3.735-7.154c3.635-2.744 12.573 1.632 6.838-2.727c-.561-.495-12.56 3.305-6.838 2.727m13.253.547c4.254.109-1.835-5.715 3.234-3.076c-.832-2.72-5.902-3.23-8.38-4.316c-1.403 2.486 2.853 7.425 5.146 7.392m-10.929-12.03c1.472-1.995-2.58 1.011 0 0m5.417 1.296c6.856-.909-1.748-2.952-1.382-.073zm-10.114-7.913c-4.828-6.302 9.078 1.059 4.174-5.54c-4.128-3.286-8.095 3.7-4.174 5.54m61.952 33.369c2.214-3.925-9.141-5.29-1.492-1.391c.705.235.545 1.662 1.492 1.39" />
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Node.js
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#242938" rx="60" />
+                                    <path fill="#81cd39"
+                                        d="M119.878 31.116c4.919-2.815 11.325-2.828 16.239 0c24.722 13.97 49.452 27.917 74.17 41.895c4.65 2.619 7.759 7.793 7.712 13.15v84.045c.035 5.579-3.382 10.877-8.287 13.436c-24.641 13.893-49.27 27.802-73.907 41.695c-5.019 2.87-11.554 2.649-16.418-.457c-7.387-4.282-14.787-8.544-22.175-12.822c-1.51-.9-3.212-1.616-4.278-3.08c.943-1.27 2.628-1.428 3.997-1.983c3.083-.981 5.916-2.555 8.748-4.082c.717-.49 1.591-.302 2.278.136c6.317 3.622 12.579 7.35 18.917 10.937c1.352.781 2.721-.256 3.877-.9c24.18-13.667 48.39-27.281 72.567-40.952c.896-.431 1.391-1.382 1.318-2.363c.017-27.725.004-55.454.009-83.18c.102-1.112-.542-2.136-1.549-2.592c-24.555-13.829-49.099-27.678-73.65-41.51a2.56 2.56 0 0 0-2.892-.005c-24.552 13.837-49.09 27.7-73.642 41.527c-1.003.457-1.676 1.464-1.557 2.58c.005 27.726 0 55.455 0 83.184a2.35 2.35 0 0 0 1.336 2.334c6.551 3.715 13.111 7.404 19.667 11.107c3.694 1.987 8.228 3.169 12.298 1.646c3.59-1.288 6.107-4.953 6.039-8.765c.034-27.563-.017-55.13.025-82.69c-.09-1.223 1.071-2.234 2.261-2.118c3.148-.022 6.3-.043 9.448.008c1.314-.03 2.218 1.288 2.056 2.52c-.013 27.738.034 55.476-.021 83.213c.008 7.393-3.029 15.437-9.867 19.054c-8.423 4.363-18.835 3.438-27.157-.746c-7.204-3.596-14.08-7.84-21.156-11.692c-4.918-2.545-8.318-7.864-8.283-13.439V86.161c-.052-5.468 3.182-10.736 7.975-13.317c24.637-13.903 49.27-27.818 73.902-41.728" />
+                                    <path fill="#81cd39"
+                                        d="M141.372 89.335c10.745-.692 22.248-.41 31.917 4.884c7.487 4.056 11.637 12.57 11.769 20.887c-.209 1.121-1.382 1.74-2.453 1.663c-3.117-.004-6.236.043-9.353-.021c-1.323.051-2.091-1.168-2.257-2.337c-.896-3.98-3.067-7.921-6.812-9.841c-5.75-2.878-12.416-2.733-18.686-2.673c-4.577.242-9.499.639-13.377 3.33c-2.977 2.039-3.881 6.155-2.819 9.47c1.002 2.38 3.749 3.148 5.998 3.856c12.949 3.387 26.671 3.049 39.373 7.506c5.259 1.817 10.403 5.35 12.203 10.856c2.355 7.38 1.323 16.2-3.928 22.124c-4.258 4.875-10.459 7.529-16.644 8.97c-8.228 1.835-16.767 1.882-25.123 1.067c-7.857-.896-16.034-2.96-22.099-8.313c-5.187-4.504-7.72-11.522-7.469-18.294c.06-1.144 1.199-1.942 2.295-1.848c3.139-.025 6.279-.034 9.418.005c1.255-.09 2.184.994 2.249 2.176c.578 3.791 2.003 7.771 5.31 10.018c6.38 4.117 14.387 3.835 21.693 3.95c6.053-.268 12.848-.349 17.787-4.35c2.606-2.282 3.378-6.1 2.674-9.384c-.763-2.773-3.664-4.065-6.155-4.91c-12.783-4.043-26.659-2.576-39.318-7.149c-5.14-1.816-10.11-5.25-12.084-10.53c-2.755-7.473-1.493-16.717 4.308-22.44c5.656-5.695 13.82-7.888 21.583-8.672" />
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Django
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#092e20" rx="60" />
+                                    <path fill="#fff"
+                                        d="M112.689 51h28.615v132.45c-14.679 2.787-25.456 3.902-37.161 3.902C69.209 187.351 51 171.559 51 141.271c0-29.173 19.325-48.124 49.24-48.124c4.645 0 8.175.37 12.449 1.485zm0 66.671c-3.344-1.113-6.131-1.485-9.661-1.485c-14.493 0-22.856 8.919-22.856 24.526c0 15.238 7.991 23.599 22.67 23.599c3.157 0 5.76-.186 9.847-.742z" />
+                                    <path fill="#fff"
+                                        d="M186.826 95.19v66.332c0 22.856-1.672 33.818-6.689 43.295c-4.646 9.106-10.778 14.865-23.413 21.183l-26.571-12.636c12.635-5.945 18.767-11.146 22.668-19.139c4.089-8.175 5.391-17.652 5.391-42.55V95.189zm-28.614-44.038h28.614V80.51h-28.614z" />
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Jquery
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="url(#jqgrad)" rx="60" />
+                                    <path fill="#fff"
+                                        d="M79.238 68.74c-9.986 14.618-8.742 33.633-1.134 49.146l.56 1.105l.378.7c.07.136.15.27.223.402c.132.246.264.482.378.724l.728 1.272l.415.7l.845 1.346l.378.567c.378.605.805 1.206 1.225 1.799l.034.047c.066.095.14.189.19.284c.362.51.755 1.013 1.133 1.512l.42.544l1.03 1.29l.393.48q.703.848 1.437 1.671l.03.03c.019.024.038.038.057.062q.71.803 1.459 1.569l.469.48l1.166 1.165l.476.461q.787.753 1.597 1.48l.303.264l1.45 1.248l.6.488l1.21.945l.647.501l1.849 1.351c.047.032.088.066.136.098c.434.303.875.596 1.317.889l.571.387l2.064 1.286l.571.327l1.55.884c.283.155.573.303.856.45l1.108.567l.255.125l.454.223l1.757.828l.373.189q1.017.451 2.049.867l.499.201l1.933.729l.242.087a66 66 0 0 0 2.155.719l.52.158c.756.227 1.465.498 2.225.643c48.29 8.99 62.321-29.536 62.321-29.536c-11.781 15.632-32.693 19.752-52.505 15.165c-.751-.189-1.479-.41-2.212-.631l-.552-.189a69 69 0 0 1-2.128-.705l-.293-.108a66 66 0 0 1-1.877-.709l-.529-.212a57 57 0 0 1-2.027-.858l-.404-.181l-1.709-.813l-.491-.242a61 61 0 0 1-1.324-.686l-.882-.473a49 49 0 0 1-1.584-.905l-.535-.303a78 78 0 0 1-2.064-1.285c-.189-.123-.371-.253-.558-.378l-1.469-.994l-.472-.34l-1.389-1.021l-.617-.473l-1.253-.998l-.559-.453l-1.56-1.323a2 2 0 0 0-.189-.146a72 72 0 0 1-1.64-1.52l-.462-.453l-1.18-1.176l-.46-.473a58 58 0 0 1-1.446-1.557c-.023-.027-.05-.051-.072-.076q-.75-.836-1.467-1.701l-.384-.465l-1.058-1.329l-.388-.491l-1.219-1.654c-11-15.282-14.932-36.358-6.162-53.668zm30.999-12.316c-7.22 10.585-6.829 24.75-1.196 35.944a47 47 0 0 0 3.194 5.43c1.082 1.579 2.282 3.46 3.718 4.726c.52.567 1.064 1.134 1.62 1.713c.14.145.284.283.427.429q.81.803 1.656 1.567l.068.06a50 50 0 0 0 1.949 1.645l.439.347q.99.78 2.022 1.505q.027.023.057.044c.302.213.614.415.922.619c.148.099.287.203.435.295q.74.484 1.499.936l.212.125l1.323.756c.155.089.313.166.472.249l.945.488c.048.025.095.043.14.066c.637.321 1.278.624 1.934.917c.14.062.283.119.427.179a47 47 0 0 0 1.588.656l.68.254q.724.268 1.456.516l.657.213c.694.221 1.38.497 2.104.62c37.284 6.291 45.894-22.947 45.894-22.947c-7.759 11.379-22.784 16.812-38.821 12.574a41 41 0 0 1-2.111-.624c-.214-.066-.423-.136-.635-.189a41 41 0 0 1-1.476-.518l-.668-.253c-.535-.189-1.064-.425-1.587-.652c-.144-.063-.288-.119-.429-.185a37 37 0 0 1-1.947-.921c-.329-.164-.652-.336-.976-.507l-.563-.294a39 39 0 0 1-1.234-.709l-.295-.189a49 49 0 0 1-1.493-.93c-.152-.099-.299-.189-.45-.306l-.968-.652a52 52 0 0 1-2.015-1.501l-.454-.363c-7.018-5.644-12.583-13.356-15.227-22.102c-2.773-9.073-2.174-19.252 2.646-27.514zm26.066-9.201c-4.257 6.381-4.674 14.305-1.701 21.352c3.115 7.479 9.498 13.348 16.947 16.129c.307.117.615.22.945.327l.409.132c.438.14.875.302 1.327.39c20.588 4.05 26.171-10.76 27.657-12.94c-4.892 7.174-13.112 8.896-23.198 6.403c-.794-.199-1.673-.492-2.458-.767a30 30 0 0 1-2.897-1.227a30 30 0 0 1-5.081-3.159c-9.045-6.975-14.653-20.278-8.763-31.112m-48.654 139.93l-1.394 4.945l1.394-4.943zm7.176 10.733l-1.537-.01zm-.378 7.383l-9.21.034zm1.927-7.372l-1.538-.009zm-1.1 6.744l1.607-6.118zm33.892-28.177l-2.987 14.05zm-7.684 0l-2.268 10.497zm7.154-.633h-6.389a.84.84 0 0 0-.782.631l-4.537 20.995a.84.84 0 0 1-.78.629h-4.523c-4.476 0-3.958-3.094-3.025-7.334l.029-.128l.542-2.892l.234-1.191l2.065-10.079a.508.508 0 0 0-.516-.633h-6.559a.83.83 0 0 0-.779.631l-2.955 14.014c-1.625 7.417-1.194 14.491 7.637 14.712l.255.005h13.859a.84.84 0 0 0 .781-.631l5.976-28.1c.076-.347-.157-.631-.51-.631zm25.493 22.329c.356 0 .567.283.516.631l-.62 3.034zm-.724 6.701l.62-3.036zm-.778.638l-11.776.057z" />
+                                    <defs>
+                                        <linearGradient id="jqgrad" x1="0" x2="256" y1="0" y2="256"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#ff5c00" />
+                                            <stop offset="1" stop-color="#ff0f00" />
+                                        </linearGradient>
+                                    </defs>
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="sm:w-50 w-full h-11 flex items-center justify-center gap-2 py-1 px-20 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Wordpress
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#0073aa" rx="60" />
+                                    <path fill="#fff"
+                                        d="M42.214 127.994c0 33.955 19.733 63.299 48.347 77.205L49.641 93.083a85.5 85.5 0 0 0-7.427 34.911m143.694-4.329c0-10.601-3.808-17.943-7.074-23.658c-4.349-7.066-8.425-13.05-8.425-20.116c0-7.886 5.981-15.226 14.405-15.226c.381 0 .741.047 1.112.068c-15.262-13.982-35.595-22.519-57.929-22.519c-29.968 0-56.335 15.376-71.673 38.666c2.012.06 3.909.103 5.52.103c8.973 0 22.862-1.09 22.862-1.09c4.624-.272 5.17 6.52.55 7.067c0 0-4.647.547-9.818.818l31.238 92.918l18.773-56.303l-13.365-36.618c-4.619-.271-8.995-.818-8.995-.818c-4.623-.271-4.081-7.339.542-7.066c0 0 14.166 1.088 22.595 1.088c8.972 0 22.862-1.088 22.862-1.088c4.628-.273 5.171 6.519.55 7.066c0 0-4.657.547-9.818.818l31.001 92.214l8.556-28.592c3.709-11.866 6.531-20.388 6.531-27.732" />
+                                    <path fill="#fff"
+                                        d="m129.503 135.498l-25.738 74.79a85.8 85.8 0 0 0 24.233 3.495a85.7 85.7 0 0 0 28.486-4.863a7.5 7.5 0 0 1-.61-1.182zm73.766-48.66a66 66 0 0 1 .578 8.82c0 8.705-1.626 18.491-6.523 30.727l-26.203 75.759c25.503-14.872 42.657-42.501 42.657-74.148c.001-14.915-3.808-28.94-10.509-41.158" />
+                                    <path fill="#fff"
+                                        d="M127.998 28C72.86 28 28 72.857 28 127.994c0 55.144 44.86 99.999 99.998 99.999c55.135 0 100.002-44.855 100.002-99.999C227.998 72.857 183.133 28 127.998 28m0 195.41c-52.61 0-95.413-42.804-95.413-95.416c0-52.609 42.802-95.409 95.413-95.409c52.607 0 95.407 42.8 95.407 95.409c0 52.612-42.8 95.416-95.407 95.416" />
+                                </g>
+                            </svg></span>
+                    </button>
+                </div>
+
+                <!-- بخش ۴: دیتابیس‌ها و سئو -->
+                <div
+                    class="flex flex-row-reverse items-center gap-3 before:content-[''] before:block before:flex-1 before:h-[1.5px] before:bg-[#979690] font-pixel text-xl sm:text-2xl mt-8 mb-4">
+                    دیتابیس‌ها و سئو
+                </div>
+
+                <div class="grid grid-cols-2   sm:grid-cols-3 max-w-[32rem] gap-4 sm:gap-5">
+                    <button
+                        class="w-full h-11 col-span-2 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        postgresql
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#f4f2ed" rx="60" />
+                                    <path fill="#336791"
+                                        d="M203.48 147.688c-20.32 4.19-21.796-2.693-21.796-2.693c21.466-31.852 30.445-72.282 22.696-82.175c-21.121-27-57.691-14.224-58.303-13.893l-.197.035a72.5 72.5 0 0 0-13.563-1.414c-9.197-.14-16.172 2.412-21.473 6.427c0 0-65.236-26.873-62.199 33.8c.647 12.909 18.493 97.734 39.797 72.07c7.847-9.436 15.371-17.361 15.371-17.361c3.726 2.482 8.205 3.748 12.895 3.291l.365-.309a14.2 14.2 0 0 0 .148 3.642c-5.484 6.131-3.867 7.207-14.836 9.464c-11.095 2.285-4.57 6.356-.323 7.425c5.161 1.294 17.1 3.122 25.172-8.17l-.324 1.286c2.152 1.723 3.656 11.201 3.403 19.793c-.253 8.593-.422 14.485 1.266 19.097s3.375 14.977 17.789 11.953c12.045-2.58 18.281-9.281 19.16-20.432c.619-7.932 2.011-6.765 2.11-13.852l1.125-3.361c1.286-10.758.21-14.224 7.628-12.607l1.807.162c5.464.246 12.615-.879 16.805-2.827c9.035-4.19 14.393-11.194 5.485-9.351z" />
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        SQLite
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 32 32">
+                                <defs>
+                                    <linearGradient id="sqlgrad" x1="-118.318" x2="-116.751" y1="45.638" y2="45.638"
+                                        gradientTransform="matrix(0 11.486 11.486 0 -510.889 1363.307)"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0" stop-color="#97d9f6" />
+                                        <stop offset=".92" stop-color="#0f80cc" />
+                                        <stop offset="1" stop-color="#0f80cc" />
+                                    </linearGradient>
+                                </defs>
+                                <path fill="#0f80cc"
+                                    d="M23.192 3.242H5.623a2.147 2.147 0 0 0-2.141 2.141v19.376A2.147 2.147 0 0 0 5.623 26.9h11.572c-.132-5.758 1.835-16.932 5.997-23.658" />
+                                <path fill="url(#sqlgrad)"
+                                    d="M22.554 3.867H5.623a1.52 1.52 0 0 0-1.516 1.516v17.962a42 42 0 0 1 13.569-2.684a123.6 123.6 0 0 1 4.878-16.794" />
+                                <path fill="#003b57"
+                                    d="M27.29 2.608c-1.2-1.073-2.66-.642-4.1.634q-.32.286-.638.625A25.4 25.4 0 0 0 17.1 15a10 10 0 0 1 .634 1.822c.036.14.069.272.1.384c.062.265.1.437.1.437s-.022-.083-.113-.346l-.059-.17l-.038-.094c-.16-.373-.6-1.16-.8-1.5c-.167.493-.315.954-.438 1.371a12 12 0 0 1 .908 2.8s-.03-.115-.171-.515a19 19 0 0 0-.9-1.708a4 4 0 0 0-.264 1.724a6 6 0 0 1 .493 1.383c.334 1.283.566 2.846.566 2.846l.02.263a26 26 0 0 0 .065 3.205a11.4 11.4 0 0 0 .584 3.1l.18-.1a13.9 13.9 0 0 1-.478-4.628a35.3 35.3 0 0 1 1.938-9.688c2.01-5.308 4.8-9.568 7.35-11.6c-2.326 2.1-5.474 8.9-6.417 11.418a45.7 45.7 0 0 0-2.254 8A6.2 6.2 0 0 1 21.39 20s1.233-1.521 2.674-3.693a26 26 0 0 0-2.755.733c-.7.294-.889.394-.889.394a24 24 0 0 1 4.215-2.007c2.676-4.215 5.592-10.2 2.656-12.824" />
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        my sql
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="#242938" rx="60" />
+                                    <path fill="#fff"
+                                        d="M203.8 178.2c-9.8-.3-17.4.7-23.8 3.4c-1.8.7-4.8.7-5 3c1 1 1.1 2.6 2 3.9c1.5 2.4 4 5.7 6.4 7.4l7.8 5.6c4.8 2.9 10.2 4.6 14.8 7.5c2.7 1.7 5.4 3.9 8.1 5.7c1.4 1 2.2 2.6 3.9 3.2v-.4c-.9-1.1-1.1-2.7-2-3.9l-3.7-3.5c-3.5-4.7-8-8.9-12.7-12.3c-3.9-2.7-12.5-6.3-14.1-10.8l-.2-.3c2.7-.3 5.9-1.2 8.4-1.9c4.2-1.1 8-.9 12.2-1.9l5.9-1.7v-1.1c-2.2-2.2-3.8-5.1-6.1-7.2c-6.2-5.4-13.1-10.6-20.2-15c-3.8-2.4-8.7-4-12.7-6.1c-1.5-.7-3.9-1.1-4.8-2.3c-2.2-2.7-3.4-6.2-5-9.4l-10-21.2c-2.2-4.7-3.6-9.5-6.2-13.9c-12.6-20.7-26.3-33.2-47.4-45.5c-4.5-2.6-9.9-3.7-15.6-5l-9.2-.5c-2-.9-3.9-3.2-5.6-4.3c-7-4.4-25-13.9-30.1-1.4c-3.3 7.9 4.9 15.7 7.7 19.7c2.1 2.8 4.8 6 6.2 9.1c.8 2.1 1.1 4.3 2 6.4c2 5.4 3.8 11.3 6.4 16.3c1.4 2.6 2.8 5.2 4.5 7.5c1 1.4 2.7 1.9 3.1 4.1c-1.7 2.4-1.8 6.1-2.8 9.1c-4.4 13.7-2.7 30.8 3.5 40.9c2 3 6.6 9.7 12.9 7.2c5.5-2.2 4.3-9.1 5.9-15.2c.4-1.5.1-2.4.9-3.4v.3l5 10.1c3.8 6 10.4 12.2 15.9 16.3c2.9 2.2 5.3 6 8.9 7.3v-.4h-.2c-.7-1.1-1.8-1.6-2.8-2.4c-2.2-2.2-4.7-4.9-6.4-7.3c-5.1-6.8-9.7-14.4-13.7-22.1c-2-3.8-3.7-7.9-5.3-11.7c-.7-1.5-.7-3.7-2-4.4c-1.8 2.7-4.5 5-5.9 8.3c-2.3 5.2-2.6 11.7-3.4 18.4c-.5.1-.3 0-.5.3c-3.9-1-5.3-5-6.7-8.4c-3.7-8.6-4.3-22.5-1.1-32.5c.9-2.6 4.5-10.6 3.1-13c-.7-2.3-3.2-3.6-4.5-5.5c-1.6-2.3-3.3-5.2-4.4-7.8c-2.9-6.8-4.4-14.4-7.6-21.2c-1.5-3.2-4-6.5-6.1-9.4c-2.3-3.3-4.9-5.6-6.7-9.5c-.6-1.4-1.5-3.5-.5-5c.2-1 .7-1.4 1.7-1.6c1.6-1.4 6.1.4 7.7 1.1c4.5 1.8 8.3 3.5 12.1 6.1c1.7 1.2 3.6 3.5 5.8 4.1h2.6c3.9.9 8.3.3 12 1.4c6.5 2.1 12.4 5.1 17.6 8.4c16 10.1 29.3 24.5 38.2 41.6c1.5 2.8 2.1 5.4 3.4 8.3c2.6 6 5.8 12 8.3 17.9c2.6 5.7 5 11.6 8.7 16.3c1.8 2.6 9.2 3.9 12.5 5.2c2.5 1.1 6.2 2.1 8.5 3.4c4.2 2.6 8.3 5.5 12.2 8.3c2 1.5 8.1 4.5 8.4 6.9zM79 72.5c-1.7 0-3.4.2-5 .6v.3h.2c1 1.9 2.7 3.3 3.9 5l2.8 5.8l.2-.3c1.7-1.2 2.6-3.2 2.6-6.1c-.7-.9-.9-1.7-1.5-2.6c-.7-1.2-2.3-1.8-3.3-2.8z" />
+                                </g>
+                            </svg></span>
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        SEO | سئو
+                    </button>
+
+                    <button
+                        class="w-full h-11 flex items-center justify-center gap-2 py-1 px-2 rounded-2xl shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 hover:scale-95 sm:text-2xl text-lg border-2 border-[#26211b] cursor-pointer font-pixel bg-white">
+                        Jquery
+                        <span class="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                viewBox="0 0 256 256">
+                                <g fill="none">
+                                    <rect width="256" height="256" fill="url(#jqgrad2)" rx="60" />
+                                    <path fill="#fff"
+                                        d="M79.238 68.74c-9.986 14.618-8.742 33.633-1.134 49.146l.56 1.105l.378.7c.07.136.15.27.223.402c.132.246.264.482.378.724l.728 1.272l.415.7l.845 1.346l.378.567c.378.605.805 1.206 1.225 1.799l.034.047c.066.095.14.189.19.284c.362.51.755 1.013 1.133 1.512l.42.544l1.03 1.29l.393.48q.703.848 1.437 1.671l.03.03c.019.024.038.038.057.062q.71.803 1.459 1.569l.469.48l1.166 1.165l.476.461q.787.753 1.597 1.48l.303.264l1.45 1.248l.6.488l1.21.945l.647.501l1.849 1.351c.047.032.088.066.136.098c.434.303.875.596 1.317.889l.571.387l2.064 1.286l.571.327l1.55.884c.283.155.573.303.856.45l1.108.567l.255.125l.454.223l1.757.828l.373.189q1.017.451 2.049.867l.499.201l1.933.729l.242.087a66 66 0 0 0 2.155.719l.52.158c.756.227 1.465.498 2.225.643c48.29 8.99 62.321-29.536 62.321-29.536c-11.781 15.632-32.693 19.752-52.505 15.165c-.751-.189-1.479-.41-2.212-.631l-.552-.189a69 69 0 0 1-2.128-.705l-.293-.108a66 66 0 0 1-1.877-.709l-.529-.212a57 57 0 0 1-2.027-.858l-.404-.181l-1.709-.813l-.491-.242a61 61 0 0 1-1.324-.686l-.882-.473a49 49 0 0 1-1.584-.905l-.535-.303a78 78 0 0 1-2.064-1.285c-.189-.123-.371-.253-.558-.378l-1.469-.994l-.472-.34l-1.389-1.021l-.617-.473l-1.253-.998l-.559-.453l-1.56-1.323a2 2 0 0 0-.189-.146a72 72 0 0 1-1.64-1.52l-.462-.453l-1.18-1.176l-.46-.473a58 58 0 0 1-1.446-1.557c-.023-.027-.05-.051-.072-.076q-.75-.836-1.467-1.701l-.384-.465l-1.058-1.329l-.388-.491l-1.219-1.654c-11-15.282-14.932-36.358-6.162-53.668zm30.999-12.316c-7.22 10.585-6.829 24.75-1.196 35.944a47 47 0 0 0 3.194 5.43c1.082 1.579 2.282 3.46 3.718 4.726c.52.567 1.064 1.134 1.62 1.713c.14.145.284.283.427.429q.81.803 1.656 1.567l.068.06a50 50 0 0 0 1.949 1.645l.439.347q.99.78 2.022 1.505q.027.023.057.044c.302.213.614.415.922.619c.148.099.287.203.435.295q.74.484 1.499.936l.212.125l1.323.756c.155.089.313.166.472.249l.945.488c.048.025.095.043.14.066c.637.321 1.278.624 1.934.917c.14.062.283.119.427.179a47 47 0 0 0 1.588.656l.68.254q.724.268 1.456.516l.657.213c.694.221 1.38.497 2.104.62c37.284 6.291 45.894-22.947 45.894-22.947c-7.759 11.379-22.784 16.812-38.821 12.574a41 41 0 0 1-2.111-.624c-.214-.066-.423-.136-.635-.189a41 41 0 0 1-1.476-.518l-.668-.253c-.535-.189-1.064-.425-1.587-.652c-.144-.063-.288-.119-.429-.185a37 37 0 0 1-1.947-.921c-.329-.164-.652-.336-.976-.507l-.563-.294a39 39 0 0 1-1.234-.709l-.295-.189a49 49 0 0 1-1.493-.93c-.152-.099-.299-.189-.45-.306l-.968-.652a52 52 0 0 1-2.015-1.501l-.454-.363c-7.018-5.644-12.583-13.356-15.227-22.102c-2.773-9.073-2.174-19.252 2.646-27.514zm26.066-9.201c-4.257 6.381-4.674 14.305-1.701 21.352c3.115 7.479 9.498 13.348 16.947 16.129c.307.117.615.22.945.327l.409.132c.438.14.875.302 1.327.39c20.588 4.05 26.171-10.76 27.657-12.94c-4.892 7.174-13.112 8.896-23.198 6.403c-.794-.199-1.673-.492-2.458-.767a30 30 0 0 1-2.897-1.227a30 30 0 0 1-5.081-3.159c-9.045-6.975-14.653-20.278-8.763-31.112m-48.654 139.93l-1.394 4.945l1.394-4.943zm7.176 10.733l-1.537-.01zm-.378 7.383l-9.21.034zm1.927-7.372l-1.538-.009zm-1.1 6.744l1.607-6.118zm33.892-28.177l-2.987 14.05zm-7.684 0l-2.268 10.497zm7.154-.633h-6.389a.84.84 0 0 0-.782.631l-4.537 20.995a.84.84 0 0 1-.78.629h-4.523c-4.476 0-3.958-3.094-3.025-7.334l.029-.128l.542-2.892l.234-1.191l2.065-10.079a.508.508 0 0 0-.516-.633h-6.559a.83.83 0 0 0-.779.631l-2.955 14.014c-1.625 7.417-1.194 14.491 7.637 14.712l.255.005h13.859a.84.84 0 0 0 .781-.631l5.976-28.1c.076-.347-.157-.631-.51-.631zm25.493 22.329c.356 0 .567.283.516.631l-.62 3.034zm-.724 6.701l.62-3.036zm-.778.638l-11.776.057z" />
+                                    <defs>
+                                        <linearGradient id="jqgrad2" x1="0" x2="256" y1="0" y2="256"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#ff5c00" />
+                                            <stop offset="1" stop-color="#ff0f00" />
+                                        </linearGradient>
+                                    </defs>
+                                </g>
+                            </svg></span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+<!-- ================== بخش آهنگ‌ها ================== -->
+
+<section class="relative w-full max-w-7xl mx-auto px-2 py-2 flex items-center justify-center mt-20">
+
+  <!-- پس‌زمینه -->
+  <div class="relative w-full min-h-[180px] sm:min-h-[240px] md:min-h-200px] lg:min-h-[260px] rounded-3xl  flex items-center justify-center">
+    <img
+      src="{% static 'channels4_banner.jpg' %}"
+      alt=""
+      class="absolute inset-0 w-full h-full object-cover object-center z-1 rounded-3xl"
+    />
+    <img
+      src="{% static 'channels4_banner.jpg' %}"
+      alt=""
+      class="absolute inset-0 w-full h-full object-cover object-center blur-2xl  "
+    />
+
+    <!-- کارت شیشه‌ای وسط -->
+    <div class="absolute z-20 flex items-center justify-center p-4">
+      <div class="font-pixel max-w-3xl w-full sm:w-auto
+                  rounded-[28px]
+                  bg-white/40 dark:bg-slate-900/40
+                  backdrop-blur-2xl backdrop-saturate-150
+                  border border-white/50 dark:border-white/10
+                  shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                  py-4 px-3 sm:p-6
+                  flex items-center justify-center gap-2 sm:gap-3
+                  text-xl sm:text-2xl md:text-4xl text-center
+                  overflow-hidden">
+        <div class="flex items-center gap-5 font-pixel">
+          دو اتیشه
+          <img src="{% static 'koumando.png' %}" alt=""
+               class="w-12 sm:w-14 md:w-20 rounded-2xl shrink-0" style="scale:1.7;">
+               <span class=" font-pixel">با افتخار یک</span>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+</section>
+        <section 
+            class="duration-normal ease-standard border-y border-slate-100  py-20 transition-colors sm:py-24 dark:border-slate-800/40 dark:bg-slate-950">
+            <div class="mx-auto max-w-7xl px-1 sm:px-6 lg:px-8">
+                <header class="mx-auto max-w-2xl sm:text-center text-right relative"><span
+                        class="text-brand-600 dark:text-brand-400 relative inline-block pb-2 text-xs font-bold tracking-wider uppercase sm:text-sm">بیا بازی کنیم<span
+                            aria-hidden="true"
+                            class="bg-[#f0f3ff]0 absolute right-0 bottom-0 left-0 mx-auto h-[2px] w-8 rounded-full"></span></span>
+                    <h2 id="miniapps-heading"
+                        class="mt-4 text-3xl font-black text-slate-900 sm:text-4xl dark:text-white font-pixel   ">یک گیمر ام</h2>
+                        <div class="object-cover object-center absolute  sm:w-60 w-50 h-20 sm:-top-6.5 top-0 lg:-left-42 -left-10 "><div id="kasrabackcolor" class="absolute top-20 left-20 -z-20 blur-2xl transition-colors w-20 h-20 duration-300"></div> <img src="{% static 'kasragame.png' %}" alt="Kasra Game"></div>
+                   
+                </header>
+                <div class="mt-12 sm:mt-14" dir="rtl">
+                    <div class="shadow-soft-xl overflow-hidden rounded-4xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900"
+                        style="opacity: 1; transform: none;">
+                        <div
+                            class="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+                            <h3 class="text-sm font-black text-slate-900 dark:text-slate-100">بازی هایی که پلی میدم</h3><svg
+                                xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-info text-slate-350 dark:text-slate-600"
+                                aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col-reverse gap-4 p-4 lg:flex-row lg:gap-5 lg:p-5" dir="rtl">
+                            <div role="tablist" 
+                                class="flex shrink-0 [scrollbar-width:none] gap-2 overflow-x-auto pb-1 lg:w-64 lg:flex-col lg:overflow-visible lg:pb-0 [&amp;::-webkit-scrollbar]:hidden">
+                                <button type="button" role="tab" id="miniapp-tab-games" aria-selected="true"
+                                     tabindex="0"
+                                    class="duration-fast ease-standard focus-visible:outline-brand-600 flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-start   border-[#c7d4ff] bg-[#f0f3ff]  dark:bg-brand-950/50">
+                                    <span class="duration-fast ease-standard flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Tabler Icons by Paweł Kuna - https://github.com/tabler/tabler-icons/blob/master/LICENSE --><path fill="none" stroke="blue" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3h7.5L15 7h-3v3h3v3.5h-3V20l-4 1z"/></svg></span>
+                                       
+                                    <span
+                                        class="duration-fast ease-standard text-sm font-bold whitespace-nowrap transition-colors text-brand-700 font-pixel">Fortnite</span></button><button
+                                    type="button" role="tab" id="miniapp-tab-utilities" aria-selected="false"
+                                    tabindex="-1"
+                                    class="duration-fast ease-standard focus-visible:outline-brand-600 flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-start   border-[#c7d4ff] bg-[#f0f3ff]  dark:bg-brand-950/50"><span
+                                        class="duration-fast ease-standard flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons by Simple Icons Collaborators - https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md --><path fill="#eba434" d="M21.71 3.235a.02.02 0 0 1-.022-.022c.002-.081.004-.37.005-.424c0-.129-.143-.183-.212-.083l-.229.333a.02.02 0 0 1-.02.01h-6.55a.047.047 0 0 1-.048-.046l-.013-.177a.048.048 0 0 1 .056-.048l.335.032a.06.06 0 0 0 .063-.045l.244-.989a.05.05 0 0 0-.03-.054l-.227-.085a.04.04 0 0 1-.026-.03c-.041-.171-.377-1.323-1.993-1.58c-.787-.125-1.302.21-1.577.478a1.6 1.6 0 0 0-.302.41l-.097.212a2 2 0 0 0-.046.234l.051.982a.11.11 0 0 0 .043.085l.354.153l-.196.325a.055.055 0 0 1-.053.04s-.417.01-.622.02c-.386.015-1.245.485-1.878 1.838l-.724 1.55a.07.07 0 0 1-.068.04l-.578.001c-.035 0-.073.028-.088.06L6.364 9a.11.11 0 0 0 .017.108l.627.392a.06.06 0 0 1 .02.058l-.328.967a.2.2 0 0 1-.023.062l-.435.382a.1.1 0 0 0-.035.06l-.598 1.53a.06.06 0 0 1-.06.045l-.336.002a.163.163 0 0 0-.162.149l-.201 2.288l-.016.121l-.158.908a.13.13 0 0 1-.034.055l-.558.427a4.8 4.8 0 0 0-.767 1.001l-1.86 3.924a.8.8 0 0 0-.078.322l.132.235c.002.084-.032.456-.07.53l-.624 1.09a.1.1 0 0 0-.003.085l.03.07l.094.187L2.829 24c.118.011.247-.14.251-.3l.103-1.297l-.027-.195l3.606-4.232c.095-.114.222-.317.286-.45l1.719-3.79a.17.17 0 0 1 .1-.088l.109-.035a.17.17 0 0 1 .183.053c.15.181.504.781.676 1.032c.143.208.85 1.23 1.158 1.567c.086.093.349.198.466.27a.083.083 0 0 1 .03.112l-1.03 1.808l-.455 2.136a1 1 0 0 0-.036.152l-.412 1.483c.003.188-.14.286-.153.507l-.15 1.084a.06.06 0 0 0 .059.061l2.544.014q.142-.001.286-.006l.075-.007c.124-.016.563-.076.75-.15a.6.6 0 0 0 .227-.13c.185-.194.2-.278.203-.398a.3.3 0 0 0-.028-.105a.12.12 0 0 0-.06-.047l-1.18-.356a.37.37 0 0 1-.19-.134l-.317-.47a.09.09 0 0 1 .018-.097l.618-.609a.2.2 0 0 0 .048-.072l1.904-4.488c.089-.285.059-.605 0-.944c-.044-.25-.686-1.326-.854-1.624l-1.286-2.251c-.079-.138-.19-.133-.228-.276l-.073-1.118a.04.04 0 0 1 .036-.05l.33-.028a.1.1 0 0 0 .075-.048l1.147-2.155a.1.1 0 0 0-.002-.094l-.235-.29a.09.09 0 0 1-.001-.088l.352-.38a.054.054 0 0 1 .073-.02l.934.526a.4.4 0 0 0 .186.05c.26-.001.686-.154.908-.29a.4.4 0 0 0 .139-.148l.458-1.07c.006-.014.027-.012.03.003l.127.595a.064.064 0 0 0 .079.05l1.35-.3a.066.066 0 0 0 .05-.078l-.319-1.344a.07.07 0 0 1 .01-.054l.13-.203a.3.3 0 0 0 .037-.082l.159-.725a.04.04 0 0 1 .04-.032l3.732.005a.09.09 0 0 0 .093-.093v-.634a.02.02 0 0 1 .022-.021h1.439a.047.047 0 0 0 .046-.047V3.28a.047.047 0 0 0-.046-.047h-1.44z"/></svg></span><span
+                                        class="duration-fast ease-standard text-sm font-bold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 font-pixel">Counter-Strike 2</span></button><button
+                                    type="button" role="tab" id="miniapp-tab-events" aria-selected="false"
+                                    tabindex="-1"
+                                    class="duration-fast ease-standard focus-visible:outline-brand-600 flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-start   border-[#c7d4ff] bg-[#f0f3ff]  dark:bg-brand-950/50"><span
+                                        class="duration-fast ease-standard flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 512 512"><!-- Icon from selfh.st/icons by selfh.st - https://github.com/selfhst/icons/blob/main/LICENSE --><path fill="#6d4e3b" d="M256 512L38.4 384V128L256 256zm217.6-384v256L256 512V256z"/><path fill="#468a36" d="M256 256v96l-27.2-16v-64l-27.2-16v32l-27.2-16v32l-27.2-16v-32l-26.9-16l-27.5-16v-32l-26.9-16l-.6 32l-26.9-16v-64zm190.4-16l27.2-16v-96L256 256v64l27.2-16v-32l27.2-16v32l54.4-32v32l27.2-16v-32l27.2-16v-32l27.2-16z"/><path fill="#468a36" d="M256 256L38.4 128L256 0l217.6 128z"/><path fill="#6d4e3b" d="m38.4 352l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m65.6 368l27.2 16v32l-27.2-16z"/><path fill="#9d9697" d="m92.8 384l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="M147.2 416L120 400v32l27.2 16l27.2 16v-32z"/><path fill="#9c6f53" d="m174.4 432l27.2 16v32l-27.2-16z"/><path fill="#6d4e3b" d="m201.6 448l27.2 16v32l-27.2-16z"/><path fill="#624330" d="m446.4 368l27.2-16v32l-27.2 16z"/><path fill="#3c271c" d="m419.2 384l27.2-16v32l-27.2 16z"/><path fill="#563928" d="m392 400l27.2-16v32L392 432z"/><path fill="#492f23" d="m364.8 416l-27.2 16v32l27.2-16l27.2-16v-32z"/><path fill="#56504d" d="m310.4 448l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m283.2 464l27.2-16v32l-27.2 16z"/><path fill="#af805e" d="m228.8 464l27.2 16v32l-27.2-16z"/><path fill="#3c271c" d="m256 480l27.2-16v32L256 512z"/><path fill="#855d48" d="m38.4 320l27.2 16v32l-27.2-16z"/><path fill="#9c6f53" d="m65.6 336l27.2 16v32l-27.2-16z"/><path fill="#b1805e" d="m120 368l27.2 16v32L120 400z"/><path fill="#9c6f53" d="m147.2 384l27.2 16v32l-27.2-16z"/><path fill="#b1805e" d="m174.4 400l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m201.6 416l27.2 16v32l-27.2-16z"/><path fill="#563928" d="m446.4 336l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m419.2 352l27.2-16v32l-27.2 16z"/><path fill="#624330" d="m392 368l27.2-16v32L392 400z"/><path fill="#563928" d="m364.8 384l27.2-16v32l-27.2 16z"/><path fill="#624330" d="m337.6 400l27.2-16v32l-27.2 16z"/><path fill="#563928" d="m283.2 432l27.2-16v32l-27.2 16z"/><path fill="#9c6f53" d="m228.8 432l27.2 16v32l-27.2-16z"/><path fill="#492f23" d="m256 448l27.2-16v32L256 480z"/><path fill="#b1805e" d="m38.4 288l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m65.6 304l27.2 16v32l-27.2-16z"/><path fill="#9d9697" d="m147.2 352l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m174.4 368l27.2 16v32l-27.2-16z"/><path fill="#9c6f53" d="m201.6 384l27.2 16v32l-27.2-16z"/><path fill="#492f23" d="m446.4 304l27.2-16v32l-27.2 16z"/><path fill="#563928" d="m419.2 320l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m392 336l27.2-16v32L392 368z"/><path fill="#56504d" d="m364.8 352l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m283.2 400l27.2-16v32l-27.2 16z"/><path fill="#855d48" d="m228.8 400l27.2 16v32l-27.2-16z"/><path fill="#624330" d="m256 416l27.2-16v32L256 448z"/><path fill="#855d48" d="m38.4 256l27.2 16v32l-27.2-16z"/><path fill="#6d4e3b" d="M120 336v-32l-27.2-16l-27.2-16v32l27.2 16v64l27.2 16v-32l27.2 16v-32z"/><path fill="#9c6f53" d="m120 304l27.2 16v32L120 336z"/><path fill="#855d48" d="m147.2 320l27.2 16v32l-27.2-16z"/><path fill="#b17f5e" d="m174.4 336l27.2 16v32l-27.2-16z"/><path fill="#624330" d="m392 304l27.2-16v32L392 336z"/><path fill="#492f23" d="m364.8 320l27.2-16v32l-27.2 16z"/><path fill="#563928" d="m337.6 336l27.2-16v32l-27.2 16z"/><path fill="#3c271c" d="M337.6 368v-32l-27.2 16l-27.2 16v32l27.2-16v64l27.2-16v-32l27.2-16v-32z"/><path fill="#492f23" d="m256 384l27.2-16v32L256 416z"/><path fill="#9c6f51" d="m38.4 224l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m65.6 240l27.2 16v32l-27.2-16z"/><path fill="#9c6f51" d="m92.8 256l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m120 272l27.2 16v32L120 304z"/><path fill="#6d4e3b" d="m147.2 288l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m174.4 304l27.2 16v32l-27.2-16z"/><path fill="#9c6f53" d="m201.6 320l27.2 16v32l-27.2-16z"/><path fill="#3c271c" d="M446.4 240v32l-27.2 16v32l27.2-16l27.2-16v-64z"/><path fill="#563928" d="m419.2 256l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m392 272l27.2-16v32L392 304z"/><path fill="#3c271c" d="m364.8 288l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m337.6 304l27.2-16v32l-27.2 16z"/><path fill="#563928" d="m310.4 320l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m283.2 336l27.2-16v32l-27.2 16z"/><path fill="#6c4c3c" d="M228.8 336v32l-27.2-16v32l27.2 16l27.2 16v-64z"/><path fill="#563928" d="m256 352l27.2-16v32L256 384z"/><path fill="#6d4e3b" d="m38.4 192l27.2 16v32l-27.2-16z"/><path fill="#9d9697" d="m65.6 208l27.2 16v32l-27.2-16z"/><path fill="#6d4e3b" d="m120 240l-27.2-16v32l27.2 16l27.2 16v-32z"/><path fill="#71c854" d="m147.2 256l27.2 16v32l-27.2-16z"/><path fill="#6d4e3b" d="m174.4 272l27.2 16v32l-27.2-16z"/><path fill="#855d48" d="m201.6 288l27.2 16v32l-27.2-16z"/><path fill="#305c20" d="m446.4 208l27.2-16v32l-27.2 16z"/><path fill="#492f23" d="m419.2 224l27.2-16v32l-27.2 16z"/><path fill="#3c271c" d="m392 240l27.2-16v32L392 272z"/><path fill="#3b6c2a" d="m364.8 256l27.2-16v32l-27.2 16z"/><path fill="#3c271c" d="m337.6 272l27.2-16v32l-27.2 16zm-27.2 16l27.2-16v32l-27.2 16z"/><path fill="#55514d" d="m283.2 304l27.2-16v32l-27.2 16z"/><path fill="#59aa43" d="m228.8 304l27.2 16v32l-27.2-16z"/><path fill="#3c271c" d="m256 320l27.2-16v32L256 352z"/><path fill="#59aa43" d="m38.4 160l27.2 16v32l-27.2-16z"/><path fill="#6d4e3b" d="m65.6 176l27.2 16v32l-27.2-16z"/><path fill="#59aa43" d="m92.8 192l27.2 16v32l-27.2-16z"/><path fill="#468a36" d="m120 208l27.2 16v32L120 240z"/><path fill="#59aa43" d="m147.2 224l27.2 16v32l-27.2-16z"/><path fill="#71c854" d="m174.4 240l27.2 16v32l-27.2-16z"/><path fill="#6d4e39" d="m201.6 256l27.2 16v32l-27.2-16z"/><path fill="#3d6b2a" d="m446.4 176l27.2-16v32l-27.2 16z"/><path fill="#3c271c" d="m419.2 192l27.2-16v32l-27.2 16z"/><path fill="#3d6c2a" d="m392 208l27.2-16v32L392 240z"/><path fill="#305c20" d="m364.8 224l27.2-16v32l-27.2 16z"/><path fill="#24491b" d="m337.6 240l27.2-16v32l-27.2 16z"/><path fill="#2f5d20" d="m310.4 256l27.2-16v32l-27.2 16z"/><path fill="#3c271c" d="m283.2 272l27.2-16v32l-27.2 16z"/><path fill="#71c854" d="m228.8 272l27.2 16v32l-27.2-16z"/><path fill="#305c20" d="m256 288l27.2-16v32L256 320z"/><path fill="#80cb5b" d="m201.6 32l27.2 16L256 32l-27.2-16z"/><path fill="#91d46e" d="m120 80l27.2 16l27.2-16l-27.2-16z"/><path fill="#80cb59" d="m92.8 96l27.2 16l27.2-16L120 80z"/><path fill="#8fd368" d="m65.6 112l27.2 16l27.2-16l-27.2-16z"/><path fill="#85dd64" d="m38.4 128l27.2 16v32l-27.2-16z"/><path fill="#7fcb59" d="m38.4 128l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m256 32l27.2 16l27.2-16l-27.2-16zm-27.2 16l-27.2-16l-27.2 16l27.2 16l27.2 16L256 64z"/><path fill="#80cb5b" d="m174.4 80l27.2 16l27.2-16l-27.2-16z"/><path fill="#7fcb58" d="m92.8 128l27.2 16l27.2-16l-27.2-16z"/><path fill="#59aa42" d="m65.6 144l27.2 16v32l-27.2-16z"/><path fill="#8fd368" d="m65.6 144l27.2 16l27.2-16l-27.2-16z"/><path fill="#7fca5a" d="m283.2 48l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m256 64l27.2 16l27.2-16l-27.2-16z"/><path fill="#80cb5b" d="M228.8 80L256 96l27.2-16L256 64z"/><path fill="#71c854" d="m92.8 160l27.2 16v32l-27.2-16z"/><path fill="#80cb59" d="m92.8 160l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m310.4 64l27.2 16l27.2-16l-27.2-16zM256 96l27.2 16l27.2-16l-27.2-16z"/><path fill="#80cb5a" d="m201.6 128l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m228.8 112l-27.2-16l-27.2 16l-27.2-16l-27.2 16l27.2 16l27.2 16l27.2 16l27.2-16l-27.2-16z"/><path fill="#71c253" d="m147.2 160l27.2 16l27.2-16l-27.2-16z"/><path fill="#89d96a" d="m120 176l27.2 16v32L120 208z"/><path fill="#8fd368" d="m120 176l27.2 16l27.2-16l-27.2-16zm190.4-80l27.2 16l27.2-16l-27.2-16z"/><path fill="#72c251" d="m283.2 112l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m256 128l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m228.8 144l27.2 16l27.2-16l-27.2-16z"/><path fill="#80cb5b" d="m174.4 176l27.2 16l27.2-16l-27.2-16z"/><path fill="#71c854" d="m147.2 192l27.2 16v32l-27.2-16z"/><path fill="#8fd365" d="m364.8 96l27.2 16l27.2-16L392 80z"/><path fill="#8dd368" d="m310.4 128l27.2 16l27.2-16l-27.2-16z"/><path fill="#81ca5b" d="m283.2 144l27.2 16l27.2-16l-27.2-16z"/><path fill="#59aa43" d="m174.4 208l27.2 16v32l-27.2-16z"/><path fill="#8fd368" d="m256 160l-27.2 16l-27.2 16l-27.2 16l27.2 16l27.2-16l27.2-16l27.2-16z"/><path fill="#80cb5b" d="m392 112l27.2 16l27.2-16l-27.2-16z"/><path fill="#72c251" d="m364.8 128l27.2 16l27.2-16l-27.2-16z"/><path fill="#8fd368" d="m310.4 160l27.2 16l27.2-16l-27.2-16z"/><path fill="#72c253" d="m228.8 208l27.2 16l27.2-16l-27.2-16z"/><path fill="#71c854" d="m201.6 224l27.2 16v32l-27.2-16z"/><path fill="#7ecc59" d="m201.6 224l27.2 16l27.2-16l-27.2-16z"/><path fill="#305c20" d="m446.4 144l27.2-16v32l-27.2 16z"/><path fill="#3d6c2a" d="m419.2 160l27.2-16v32l-27.2 16z"/><path fill="#80cb5b" d="m392 144l27.2 16l27.2-16l-27.2-16z"/><path fill="#305c20" d="m392 176l27.2-16v32L392 208z"/><path fill="#8fd368" d="m364.8 160l27.2 16l27.2-16l-27.2-16z"/><path fill="#3d6c2a" d="m364.8 192l27.2-16v32l-27.2 16z"/><path fill="#4b7635" d="m337.6 208l27.2-16v32l-27.2 16z"/><path fill="#8fd368" d="m310.4 192l27.2 16l27.2-16l-27.2-16z"/><path fill="#3d6c2a" d="m310.4 224l27.2-16v32l-27.2 16z"/><path fill="#80cb5b" d="m310.4 192l-27.2-16l-27.2 16l27.2 16l27.2 16l27.2-16z"/><path fill="#2f5d20" d="m283.2 240l27.2-16v32l-27.2 16z"/><path fill="#8fd368" d="m256 224l27.2 16l27.2-16l-27.2-16z"/><path fill="#59a945" d="m228.8 240l27.2 16v32l-27.2-16z"/><path fill="#487833" d="m256 256l27.2-16v32L256 288z"/><path fill="#9edb79" d="M228.8 16L256 32l27.2-16L256 0zm-81.6 48l27.2 16l27.2-16l-27.2-16zm81.6-16L256 64l27.2-16L256 32zm-81.6 48l27.2 16l27.2-16l-27.2-16zM120 144l27.2 16l27.2-16l-27.2-16zm163.2-64l27.2 16l27.2-16l-27.2-16zM256 96l-27.2-16l-27.2 16l27.2 16l27.2 16l27.2-16zm81.6-16l27.2 16L392 80l-27.2-16zm-136 80l27.2 16l27.2-16l-27.2-16zm-54.4 32l27.2 16l27.2-16l-27.2-16zm190.4-80l27.2 16l27.2-16l-27.2-16zm0 32l27.2 16l27.2-16l-27.2-16zm-27.2 16l-27.2-16l-27.2 16l27.2 16l27.2 16l27.2-16zm108.8-32l27.2 16l27.2-16l-27.2-16zm-81.6 48l27.2 16l27.2-16l-27.2-16zm-108.8 64l27.2 16l27.2-16l-27.2-16z"/></svg></span><span
+                                        class="duration-fast ease-standard text-sm font-bold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 font-pixel">Minecraft</span></button><button
+                                    type="button" role="tab" id="miniapp-tab-learning" aria-selected="false"
+                                     tabindex="-1"
+                                    class="duration-fast ease-standard focus-visible:outline-brand-600 flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-start   border-[#c7d4ff] bg-[#f0f3ff]  dark:bg-brand-950/50"><span
+                                        class="duration-fast ease-standard flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 28 28"><!-- Icon from Fluent UI System Icons by Microsoft Corporation - https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE --><path fill="#888888" d="M10.5 5.5a8.5 8.5 0 0 0 0 17h7a8.5 8.5 0 1 0 0-17zm7.5 11a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m1.5-2.5a1.5 1.5 0 1 1 0-3a1.5 1.5 0 0 1 0 3m-14-.25a.75.75 0 0 1 .75-.75H8v-1.75a.75.75 0 0 1 1.5 0V13h1.75a.75.75 0 0 1 0 1.5H9.5v1.75a.75.75 0 1 1-1.5 0V14.5H6.25a.75.75 0 0 1-.75-.75"/></svg></span><span
+                                        class="duration-fast ease-standard text-sm font-bold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 font-pixel">گیم های چرتو پرت کرکی</span></button><button
+                                    type="button" role="tab" id="miniapp-tab-friends" aria-selected="false"
+                                     tabindex="-1"
+                                    class="duration-fast ease-standard focus-visible:outline-brand-600 flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-start   border-[#c7d4ff] bg-[#f0f3ff]  dark:bg-brand-950/50"><span
+                                        class="duration-fast ease-standard flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users"
+                                            aria-hidden="true">
+                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                            <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+                                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                        </svg></span><span
+                                        class="duration-fast ease-standard text-sm font-bold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 font-pixel">استیم و اپیک گیمم </span></button>
+                            </div>
+             <div class="relative min-h-[400px] flex-1 rounded-3xl sm:min-h-[470px]" >
+
+  <!-- پنل utilities -->
+  <div role="tabpanel" id="miniapp-panel-utilities"
+        aria-hidden="true"
+       class="duration-normal ease-standard absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center transition-opacity sm:p-8 pointer-events-none opacity-0">
+
+    <!-- پس‌زمینه بلور -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center blur-lg"
+         id="img-adadasd"
+         style="background-image: url('{% static 'cs.jpg' %}');"></div>
+
+    <!-- تصویر واضح -->
+    <div class="absolute z-10 h-full w-full bg-cover bg-center rounded-3xl"
+         id="img-adadasd2"
+         style="background-image: url('{% static 'cs.jpg' %}');"></div>
+
+    <div class="relative w-full max-w-sm overflow-hidden rounded-[28px] z-20
+                bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                p-5 sm:p-6">
+
+      <!-- هایلایت شیشه‌ای بالا -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-1/2
+                  bg-gradient-to-b from-white/50 via-white/10 to-transparent
+                  dark:from-white/10 dark:via-white/5 dark:to-transparent"></div>
+
+      <!-- درخشش نرم گوشه -->
+      <div class="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full
+                  bg-white/40 dark:bg-white/10 blur-2xl"></div>
+
+      <!-- محتوا -->
+      <div class="relative z-10">
+        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+         ssssssssssss فورتنایت پلی میدم (بد جور دوستش دارم)
+        </h3>
+        <p class="mt-2 text-xs sm:text-sm leading-loose text-slate-700 dark:text-slate-300">
+          از چپتر 2 سیزن 1 دارم پلی میدم mr.radi اولین بار بهم فورتنایت یاد داد دمشم گرم
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنل games -->
+  <div role="tabpanel" id="miniapp-panel-games" aria-labelledby="miniapp-tab-events"
+       aria-hidden="true"
+       class="duration-normal ease-standard absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center transition-opacity sm:p-8 pointer-events-none opacity-0">
+
+    <!-- پس‌زمینه بلور -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center blur-lg"
+         id="img-adadasd"
+         style="background-image: url('{% static 'fortnite.jpeg' %}');"></div>
+
+    <!-- تصویر واضح -->
+    <div class="absolute z-10 h-full w-full bg-cover bg-center rounded-3xl"
+         id="img-adadasd2"
+         style="background-image: url('{% static 'fortnite.jpeg' %}');"></div>
+
+    <div class="relative w-full max-w-sm overflow-hidden rounded-[28px] z-20
+                bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                p-5 sm:p-6">
+
+      <!-- هایلایت شیشه‌ای بالا -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-1/2
+                  bg-gradient-to-b from-white/50 via-white/10 to-transparent
+                  dark:from-white/10 dark:via-white/5 dark:to-transparent"></div>
+
+      <!-- درخشش نرم گوشه -->
+      <div class="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full
+                  bg-white/40 dark:bg-white/10 blur-2xl"></div>
+
+      <!-- محتوا -->
+      <div class="relative z-10">
+        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+          فورتنایت پلی میدم (بد جور دوستش دارم)
+        </h3>
+        <p class="mt-2 text-xs sm:text-sm leading-loose text-slate-700 dark:text-slate-300">
+          از چپتر 2 سیزن 1 دارم پلی میدم mr.radi اولین بار بهم فورتنایت یاد داد دمشم گرم
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنل utilities (تکراری) -->
+
+
+  <!-- پنل events -->
+  <div role="tabpanel" id="miniapp-panel-events"
+       aria-labelledby="miniapp-tab-events" aria-hidden="true"
+       class="duration-normal ease-standard absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center transition-opacity sm:p-8 pointer-events-none opacity-0">
+
+    <!-- پس‌زمینه بلور -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center blur-lg"
+         id="img-adadasd"
+         style="background-image: url('{% static 'min.jpg' %}');"></div>
+
+    <!-- تصویر واضح -->
+    <div class="absolute z-10 h-full w-full bg-cover bg-center rounded-3xl"
+         id="img-adadasd2"
+         style="background-image: url('{% static 'min.jpg' %}');"></div>
+
+    <div class="relative w-full max-w-sm overflow-hidden rounded-[28px] z-20
+                bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                p-5 sm:p-6">
+
+      <!-- هایلایت شیشه‌ای بالا -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-1/2
+                  bg-gradient-to-b from-white/50 via-white/10 to-transparent
+                  dark:from-white/10 dark:via-white/5 dark:to-transparent"></div>
+
+      <!-- درخشش نرم گوشه -->
+      <div class="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full
+                  bg-white/40 dark:bg-white/10 blur-2xl"></div>
+
+      <!-- محتوا -->
+      <div class="relative z-10">
+        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+          فورتنایت پلی میدم (بد جور دوستش دارم)
+        </h3>
+        <p class="mt-2 text-xs sm:text-sm leading-loose text-slate-700 dark:text-slate-300">
+          از چپتر 2 سیزن 1 دارم پلی میدم mr.radi اولین بار بهم فورتنایت یاد داد دمشم گرم
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنل learning -->
+  <div role="tabpanel" id="miniapp-panel-learning" aria-labelledby="miniapp-tab-learning"
+       aria-hidden="true"
+       class="duration-normal ease-standard absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center transition-opacity sm:p-8 pointer-events-none opacity-0">
+
+    <!-- پس‌زمینه بلور -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center blur-lg"
+         id="img-adadasd"
+         style="background-image: url('{% static 'shet.webp' %}');"></div>
+
+    <!-- تصویر واضح -->
+    <div class="absolute z-10 h-full w-full bg-cover bg-center rounded-3xl"
+         id="img-adadasd2"
+         style="background-image: url('{% static 'shet.webp' %}');"></div>
+
+    <div class="relative w-full max-w-sm overflow-hidden rounded-[28px] z-20
+                bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                p-5 sm:p-6">
+
+      <!-- هایلایت شیشه‌ای بالا -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-1/2
+                  bg-gradient-to-b from-white/50 via-white/10 to-transparent
+                  dark:from-white/10 dark:via-white/5 dark:to-transparent"></div>
+
+      <!-- درخشش نرم گوشه -->
+      <div class="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full
+                  bg-white/40 dark:bg-white/10 blur-2xl"></div>
+
+      <!-- محتوا -->
+      <div class="relative z-10">
+        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+          فورتنایت پلی میدم (بد جور دوستش دارم)
+        </h3>
+        <p class="mt-2 text-xs sm:text-sm leading-loose text-slate-700 dark:text-slate-300">
+          از چپتر 2 سیزن 1 دارم پلی میدم mr.radi اولین بار بهم فورتنایت یاد داد دمشم گرم
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنل friends (مثل games) -->
+  <div role="tabpanel" id="miniapp-panel-friends" aria-labelledby="miniapp-tab-friends"
+       aria-hidden="true"
+       class="duration-normal ease-standard absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center transition-opacity sm:p-8 pointer-events-none opacity-0">
+
+    <!-- پس‌زمینه بلور -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center blur-lg"
+         id="img-adadasd"
+         style="background-image: url('{% static 'epic.png' %}');"></div>
+
+    <!-- تصویر واضح -->
+    <div class="absolute z-10 h-full w-full bg-cover bg-center rounded-3xl"
+         id="img-adadasd2"
+         style="background-image: url('{% static 'epic.png' %}');"></div>
+
+    <div class="relative w-full max-w-sm overflow-hidden rounded-[28px] z-20
+                bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                p-5 sm:p-6">
+
+      <!-- هایلایت شیشه‌ای بالا -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-1/2
+                  bg-gradient-to-b from-white/50 via-white/10 to-transparent
+                  dark:from-white/10 dark:via-white/5 dark:to-transparent"></div>
+
+      <!-- درخشش نرم گوشه -->
+      <div class="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full
+                  bg-white/40 dark:bg-white/10 blur-2xl"></div>
+
+      <!-- محتوا -->
+      <div class="relative z-10">
+        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+          با رفقات همیشه در ارتباط باش
+        </h3>
+        <p class="mt-2 text-xs sm:text-sm leading-loose text-slate-700 dark:text-slate-300">
+          درخواست دوستی بفرست، استاتوس بذار و ببین رفقات چه واکنشی بهش نشون میدن
+        </p>
+        <div class="flex justify-between items-center">
+        <button class="mt-4 px-6 py-2 bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                flex flex-col items-center justify-center gap-2 rounded-lg text-sm font-bold text-slate-900 dark:text-slate-100">
+            <span>ایدی اپیک گیمز</span>
+         kasra_taghi3898 
+        </button>
+        <button class="mt-4 px-6 py-2 bg-white/40 dark:bg-slate-900/40
+                backdrop-blur-2xl backdrop-saturate-150
+                border border-white/50 dark:border-white/10
+                shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.15)]
+                flex flex-col items-center justify-center gap-2 rounded-lg text-sm font-bold text-slate-900 dark:text-slate-100">
+            <span>ایدی استیم</span>
+         kasra.taghipoor 
+        </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+            <script
+                type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"برنامک‌ها","description":"برنامک‌ها اپلیکیشن‌های کوچیکی هستن که مستقیم داخل تب جدیدت باز می‌شن؛ بدون نصب، بدون باز کردن سایت جدید. از بازی و ابزار تا رویدادهای زنده و آموزش","itemListElement":[{"@type":"ListItem","position":1,"name":"بازی‌ها","description":"وسط کار خسته شدی؟ چند دقیقه بازی کن و برگرد سر کارت. بدون نصب، بدون باز کردن سایت جدید"},{"@type":"ListItem","position":2,"name":"ابزارها","description":"کاهش حجم عکس، تبدیل فایل و کلی ابزار کوچیک دیگه؛ همه‌شون یه کلیک باهات فاصله دارن"},{"@type":"ListItem","position":3,"name":"رویدادها","description":"نتایج زنده، مناسبت‌ها و رویدادهای روز رو مستقیم توی تب جدیدت دنبال کن"},{"@type":"ListItem","position":4,"name":"آموزش","description":"برنامک‌های آموزشی کوتاه که توی چند دقیقه یه مهارت یا نکته‌ی جدید یادت میدن"},{"@type":"ListItem","position":5,"name":"دوستان","description":"درخواست دوستی بفرست، استاتوس بذار و ببین رفقات چه واکنشی بهش نشون میدن"}]}</script>
+        </section>
+
+
+
+
+
+
+
+    </section>
+    
+    <h6 class="font-pixel text-4xl text-right mx-auto max-w-7xl ">ی پیتزا رست بیف مهمونم کن دیگه!</h6>
+    <section class="max-w-7xl py-2 px-2 bg-[#fcfcfc] mx-auto ">
+        <div class="flex bg-[#fcfcfc] rounded-2xl  items-center justify-between    w-full h-96">
+            <div class="max-w-90 h-full flex items-center relative ">
+                <img class="z-10" src="{% static 'kasras.png' %}" alt="">
+                <div class="absolute w-20 h-20 bg-blue-800 right-35 blur-3xl"></div>
+            </div>
+
+            <style>
+                .wallet {
+                    position: relative;
+                    width: 280px;
+                    height: 230px;
+                    cursor: pointer;
+                    perspective: 1000px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: flex-end;
+                    transition: transform 0.4s ease;
+                }
+
+                /* entry animation for card as page loads */
+                @keyframes slideIntoPocket {
+                    0% {
+                        transform: translateY(-100px);
+                        opacity: 0;
+                    }
+
+                    100% {
+                        transform: translateY(0);
+                        opacity: 1;
+                    }
+                }
+
+                /* this is wallet back */
+                .wallet-back {
+                    position: absolute;
+                    bottom: 0;
+                    width: 280px;
+                    height: 200px;
+                    background: #1e341e;
+                    border-radius: 22px 22px 60px 60px;
+                    z-index: 5;
+                    box-shadow:
+                        inset 0 25px 35px rgba(0, 0, 0, 0.4),
+                        inset 0 5px 15px rgba(0, 0, 0, 0.5);
+                }
+
+                /* Cards things */
+                .card {
+                    position: absolute;
+                    width: 260px;
+                    height: 140px;
+                    left: 10px;
+                    border-radius: 16px;
+                    padding: 18px;
+                    color: white;
+                    box-shadow:
+                        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                        0 -4px 15px rgba(0, 0, 0, 0.1);
+                    transition:
+                        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        z-index 0s;
+                    animation: slideIntoPocket 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+                }
+
+                .card-inner {
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    height: 100%;
+                }
+
+                .card-top {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    font-size: 14px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                }
+
+                .chip {
+                    width: 32px;
+                    height: 24px;
+                    background: rgba(255, 255, 255, 0.2);
+                    border-radius: 4px;
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                }
+
+                .card-bottom {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-end;
+                }
+
+                .label {
+                    font-size: 8px;
+                    opacity: 0.7;
+                    text-transform: uppercase;
+                    margin-bottom: 2px;
+                    display: block;
+                }
+
+                .value {
+                    font-size: 10px;
+                    font-weight: 500;
+                }
+
+                .card-number-wrapper {
+                    text-align: right;
+                }
+
+                .hidden-stars {
+                    font-size: 16px;
+                    letter-spacing: 2px;
+                }
+
+                .card-number {
+                    display: none;
+                    font-size: 14px;
+                    letter-spacing: 1px;
+                    font-family: monospace;
+                }
+
+                /* card variants */
+                .stripe {
+                    background: #635bff;
+                    bottom: 90px;
+                    z-index: 10;
+                    animation-delay: 0.1s;
+                }
+
+                .wise {
+                    background: #123458;
+                    bottom: 65px;
+                    z-index: 20;
+                    animation-delay: 0.2s;
+                }
+
+                /* Pocket */
+                .pocket {
+                    position: absolute;
+                    bottom: 0;
+                    width: 280px;
+                    height: 160px;
+                    z-index: 40;
+                    filter: drop-shadow(0 15px 25px rgba(20, 40, 20, 0.4));
+                }
+
+                .pocket-content {
+                    position: absolute;
+                    top: 45px;
+                    width: 100%;
+                    text-align: center;
+                    z-index: 50;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                .balance-stars {
+                    color: #839e7b;
+                    font-size: 24px;
+                    letter-spacing: 4px;
+                    transition: 0.3s;
+                }
+
+                .balance-real {
+                    color: #a7c59e;
+                    font-size: 22px;
+                    font-weight: 600;
+                    opacity: 0;
+                    position: absolute;
+                    top: 0;
+                    left: 50%;
+                    transform: translate(-50%, 10px);
+                    transition: 0.3s;
+                }
+
+                /* eye Logic */
+                .eye-icon-wrapper {
+                    margin-top: 8px;
+                    height: 20px;
+                    width: 20px;
+                    position: relative;
+                    opacity: 0.3;
+                    transition: 0.3s;
+                }
+
+                .eye-icon {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    stroke: #3be60b;
+                    transition: 0.3s;
+                }
+
+                /* hovers works here */
+                .wallet:hover {
+                    transform: translateY(-5px);
+                }
+
+                .wallet:hover .eye-icon-wrapper {
+                    opacity: 1;
+                }
+
+                /* hover effects on cards */
+                .wallet:hover .stripe {
+                    transform: translateY(-75px) rotate(-3deg);
+                }
+
+                .wallet:hover .wise {
+                    transform: translateY(-45px) rotate(2deg);
+                }
+
+                .wallet:hover .paypal {
+                    transform: translateY(-10px);
+                }
+
+                /* indi card hover */
+                .card:hover {
+                    z-index: 100 !important;
+                    transition-delay: 0s !important;
+                }
+
+                .wallet:hover .stripe:hover {
+                    transform: translateY(-60px) scale(1.05) rotate(0);
+                }
+
+                .wallet:hover .wise:hover {
+                    transform: translateY(-70px) scale(1.05) rotate(0);
+                }
+
+                .wallet:hover .paypal:hover {
+                    transform: translateY(-60px) scale(1.05) rotate(0);
+                }
+
+                .card:hover .hidden-stars {
+                    display: none;
+                }
+
+                .card:hover .card-number {
+                    display: block;
+                }
+
+                .wallet:hover .balance-stars {
+                    opacity: 0;
+                }
+
+                .wallet:hover .balance-real {
+                    opacity: 1;
+                    transform: translate(-50%, 0);
+                }
+
+                .wallet:hover .eye-slash {
+                    opacity: 0;
+                    transform: scale(0.5);
+                }
+
+                .wallet:hover .eye-open {
+                    opacity: 1;
+                    transform: scale(1.1);
+                }
+            </style>
+            <div class="app-container">
+                <div class="wallet">
+                    <div class="wallet-back"></div>
+
+
+
+                    <div class="card wise">
+                        <div class="card-inner">
+                            <div class="card-top">
+                                <span>بلو بانک</span>
+                                <div class="chip"><img src="{% static 'blu.png' %}" alt=""></div>
+                            </div>
+                            <div class="card-bottom">
+                                <div class="card-info">
+                                    <span class="label">Business</span><span class="value">احسان تقی پور </span>
+                                </div>
+                                <div class="card-number-wrapper">
+                                    <span class="hidden-stars">6219 8619 5200 9677</span>
+                                    <span class="card-number">6219 8619 5200 9677</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="pocket">
+                        <svg class="pocket-svg" viewBox="0 0 280 160" fill="none">
+                            <path
+                                d="M 0 20 C 0 10, 5 10, 10 10 C 20 10, 25 25, 40 25 L 240 25 C 255 25, 260 10, 270 10 C 275 10, 280 10, 280 20 L 280 120 C 280 155, 260 160, 240 160 L 40 160 C 20 160, 0 155, 0 120 Z"
+                                fill="#1e341e"></path>
+                            <path
+                                d="M 8 22 C 8 16, 12 16, 15 16 C 23 16, 27 29, 40 29 L 240 29 C 253 29, 257 16, 265 16 C 268 16, 272 16, 272 22 L 272 120 C 272 150, 255 152, 240 152 L 40 152 C 25 152, 8 152, 8 120 Z"
+                                stroke="#3d5635" stroke-width="1.5" stroke-dasharray="6 4"></path>
+                        </svg>
+                        <div class="pocket-content">
+                            <div style="position: relative; height: 24px; width: 100%;">
+                                <div class="balance-stars">******</div>
+                                <div class="balance-real">ی قهوه برام بخر</div>
+                            </div>
+                            <div style="color: #698263; font-size: 12px; font-weight: 500;">
+                                شماره کارتم
+                            </div>
+                            <div class="eye-icon-wrapper">
+                                <svg class="eye-icon eye-slash" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <line x1="3" y1="3" x2="21" y2="21"></line>
+                                </svg>
+                                <svg class="eye-icon eye-open" style="opacity: 0;" width="20" height="20"
+                                    viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-4 sm:grid-cols-2 max-w-[40rem] gap-3 sm:gap-4" dir="rtl">
+                <a href="https://daramet.com/kasraT"
+                    class="bg-[#123458] col-span-2 shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 text-2xl text-white font-pixel rounded-lg px-5 py-1 w-full">دونیت
+                    ریالی </a>
+                <a href="https://donofa.com/kasrataghipoor"
+                    class="bg-[#123458]  shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 text-2xl text-white font-pixel rounded-lg px-5 py-1 w-full">درگاه
+                    دونوفا </a>
+                <div
+                    class="bg-[#123458] shadow-[2px_2px_0_#26211b] hover:shadow-[0_0_0_#26211b] transition-all duration-300 text-2xl text-white font-pixel rounded-lg px-5 py-1 w-full col-span-2">
+                    دونیت درگاه ریمیت </div>
+            </div>
+        </div>
+        </div>
+
+    </section>
+    <section id=""
+        class=" relative flex justify-between mt-10  py-10 items-center max-w-7xl h-fit mx-auto px-1 sm:flex-row-reverse flex-col  isolate ">
+        <div class="absolute top-14 w-36 h-36 blur-3xl bg-blue-300 rounded-full -z-10 right-0"></div>
+        <div class="relative flex justify-start  items-end h-96  px-1 flex-col">
+            <div
+                class="flex justify-center items-center gap-2 font-bold  text-blue-700 bg-blue-100 px-2.5 py-1.5 rounded-3xl">
+                فضای ابری تو جعبه ابزار تو<span class="w-2 h-2 animate-pulse bg-blue-600 rounded-full "></span>
+
+
+
+            </div>
+            <h1 class="text-5xl font-black mt-10 text-right ">فایل ها ,ابزار ها همه یک جا</h1>
+            <h2 class="text-5xl font-black mt-5 text-blue-600 text-right">راحت , سریع , دردسترس </h2>
+            <p class="text-right mt-10 text-slate-400">اپلود فایل ها و به اشتراک گزاری آن حتی در زمان قطعی نت <br>ابزار
+                های سایبری و کاربردی رایگان</p>
+            <div class="flex sm:gap-3 gap-4 justify-center items-center sm:flex-row flex-col mt-10 sm:w-fit w-full">
+                <button
+                    class="flex  ring-2 ring-slate-200   hover:shadow-blue-600/35  h-16 w-full items-center justify-center gap-3 rounded-2xl px-10 py-4 text-base font-bold text-nowrap text-slate-600  transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl  motion-reduce:transform-none sm:w-auto ">کاوش
+                    در ابزار ها <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                        viewBox="0 0 24 24"><!-- Icon from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE -->
+                        <path fill="currentColor" d="M16.59 8.59L12 13.17L7.41 8.59L6 10l6 6l6-6z" />
+                    </svg></button>
+                <button
+                    class="flex  bg-blue-600 shadow-blue-600/20 hover:bg-blue-700 hover:shadow-blue-600/35   h-16 w-full items-center justify-center gap-3 rounded-2xl px-8 text-nowrap py-4 text-base font-bold text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl  motion-reduce:transform-none sm:w-auto ">شروع
+                    رایگان <svg xmlns="hattp://www.w3.org/2000/svg" width="20" height="20"
+                        viewBox="0 0 24 24"><!-- Icon from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE -->
+                        <path fill="currentColor"
+                            d="M19.03 3.56c-1.67-1.39-3.74-2.3-6.03-2.51v2.01c1.73.19 3.31.88 4.61 1.92zM11 3.06V1.05c-2.29.2-4.36 1.12-6.03 2.51l1.42 1.42A8.93 8.93 0 0 1 11 3.06M4.98 6.39L3.56 4.97C2.17 6.64 1.26 8.71 1.05 11h2.01c.19-1.73.88-3.31 1.92-4.61M20.94 11h2.01c-.21-2.29-1.12-4.36-2.51-6.03l-1.42 1.42A8.93 8.93 0 0 1 20.94 11M7 12l3.44 1.56L12 17l1.56-3.44L17 12l-3.44-1.56L12 7l-1.56 3.44z" />
+                        <path fill="currentColor"
+                            d="M12 21a8.96 8.96 0 0 1-7.46-4H7v-2H1v6h2v-2.7c1.99 2.84 5.27 4.7 9 4.7c4.87 0 9-3.17 10.44-7.56l-1.96-.45C19.25 18.48 15.92 21 12 21" />
+                    </svg></button>
+
+            </div>
+        </div>
+        <div
+            class="bg-white   rounded-2xl h-105 ring-1 ring-blue-100 shadow-soft flex   relative justify-center items-end flex-col py-5 px-10 gap-4 drop-shadow-blue-50 drop-shadow-2xl sm:mt-0 mt-60 444  w-full max-w-140   ">
+
+            <div class="flex  gap-5 justify-center items-center  ">
+
+                <button class="bg-transparent text-slate-400 py-1 font-medium rounded-lg">دانلود از لینک</button>
+                <button class="bg-blue-100 ring-1 ring-blue-100 text-blue-800 px-10 py-1.5 font-medium rounded-lg">اپلود
+                    فایل</button>
+            </div>
+            <div
+                class="bg-slate-50 w-full h-[80%] flex items-center justify-center p-2 mx-auto rounded-2xl border-2 border-dashed border-slate-300    ">
+                <div class="flex flex-col justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-10 h-10 text-blue-600">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    <p class="text-slate-400">فایل خود را اینجا رها کنید</p>
+                </div>
+            </div>
+            <p class="text-slate-300">فایل را اپلود میکنید و لینک میدهد با آن لینک فایل را دانلود کنید</p>
+        </div>
+
+    </section>
+
+    <section id="tools" dir="rtl"
+        class="relative isolate overflow-hidden bg-white text-black py-20 sm:py-10 px-5 sm:px-10 max-w-7xl rounded-2xl mx-auto mt-2">
+
+        <!-- Background -->
+        <div
+            class="absolute inset-0 -z-10 opacity-20 bg-[linear-gradient(rgba(0,255,120,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,120,0.12)_1px,transparent_1px)] bg-[size:40px_40px]">
+        </div>
+
+        <div class="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-green-500/10 blur-[120px]"></div>
+        <div class="absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-emerald-500/10 blur-[120px]"></div>
+
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+            <!-- Content -->
+            <div class="flex flex-col sm:items-start items-center gap-7">
+
+                <span
+                    class="flex items-center gap-2 border border-green-500/30 bg-green-500/10 text-green-600 px-4 py-2 rounded-full text-xs font-bold">
+                    <span class="size-2 rounded-full bg-green-700 animate-pulse"></span>
+                    ARIYAN CYBER TOOLS |<span class="text-amber-400 font-black">ابزار اشتراک پرو</span>
+                </span>
+
+                <h2 class="text-4xl sm:text-6xl font-black leading-tight">
+                    ابزارهای
+                    <span class="text-green-400">سایبری</span>
+                    در یک هاب
+                </h2>
+
+                <p class="text-slate-400 text-sm sm:text-base leading-9 max-w-xl">
+                    مجموعه ای از اسمس بمبر و دیداس و ویروس های کامپیتر استیلر ابزار های تست نفوز و
+                    آموزش فعال سازی آنها اسکریپت های پایتونی
+                </p>
+
+                <!-- Buttons -->
+                <div class="flex flex-wrap gap-3">
+                    <a href="#tools"
+                        class="bg-green-500 hover:bg-green-400 active:scale-95 transition-all text-black font-black px-7 py-3.5 rounded-xl">
+                        مشاهده ابزارها
+                    </a>
+
+                    <a href="#cyber-tools"
+                        class="border border-green-500/30 hover:bg-green-500/10 transition-all px-7 py-3.5 rounded-xl text-green-400">
+                        لیست ابزارهای سایبری
+                    </a>
+                </div>
+
+                <!-- Categories -->
+
+            </div>
+
+            <!-- Terminal -->
+            <div class="relative w-full max-w-xl mx-auto">
+
+                <div class="absolute -inset-2 bg-green-500/10 blur-2xl rounded-3xl"></div>
+
+                <div
+                    class="relative bg-[#080f0d] border border-green-500/30 rounded-2xl overflow-hidden shadow-2xl shadow-green-950/40">
+
+                    <!-- Terminal Header -->
+                    <div
+                        class="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-green-500/20 bg-[#0c1712]">
+
+                        <div class="flex gap-2">
+                            <span class="size-3 rounded-full bg-red-500"></span>
+                            <span class="size-3 rounded-full bg-yellow-500"></span>
+                            <span class="size-3 rounded-full bg-green-500"></span>
+                        </div>
+
+                        <span class="text-[10px] sm:text-xs text-green-500 font-mono" dir="ltr">
+                            root@ariyan-hub:~/cyber-tools
+                        </span>
+
+                        <span class="text-[10px] text-slate-500">TERMINAL</span>
+                    </div>
+
+                    <!-- Terminal Body -->
+                    <div class="p-5 sm:p-7 font-mono text-xs sm:text-sm leading-8 overflow-x-auto" dir="ltr">
+
+                        <p class="text-green-400">$ ariyan-hub --tools</p>
+
+                        <p class="text-slate-500">[ OK ] smsbomber loaded</p>
+                        <p class="text-slate-500">[ OK ] ddos atacker pro loaded</p>
+                        <p class="text-slate-500">[ OK ] pc virus loaded</p>
+                        <p class="text-slate-500">[ OK ] audit stealer loaded</p>
+
+                        <div class="my-5 border-t border-green-500/10"></div>
+
+                        <p class="text-green-400">$ system.tools --list</p>
+
+                        <div class="flex justify-between gap-4 text-slate-400">
+                            <span>SMS bomber plus</span>
+                            <span class="text-green-400">READY</span>
+                        </div>
+
+                        <div class="flex justify-between gap-4 text-slate-400">
+                            <span>DDOs atacker</span>
+                            <span class="text-green-400">READY</span>
+                        </div>
+
+                        <div class="flex justify-between gap-4 text-slate-400">
+                            <span>2989.exe</span>
+                            <span class="text-green-400">READY</span>
+                        </div>
+
+                        <div class="flex justify-between gap-4 text-slate-400">
+                            <span>Password Generator</span>
+                            <span class="text-green-400">READY</span>
+                        </div>
+
+
+
+                    </div>
+                </div>
+
+                <!-- Floating Card -->
+                <div
+                    class="absolute -bottom-5 -left-3 sm:-left-8 bg-[#0c1712] border border-green-500/30 rounded-xl px-5 py-3 shadow-xl">
+                    <p class="text-[10px] text-slate-500">ARIYAN HUB</p>
+                    <p class="text-green-400 font-black text-lg">CYBER SPACE </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section id="files" dir="rtl"
+        class="relative isolate overflow-hidden bg-white text-black py-20 sm:py-16 px-5 sm:px-10 max-w-7xl rounded-2xl mx-auto mt-5">
+
+        <!-- Background -->
+        <div
+            class="absolute inset-0 -z-10 opacity-20 bg-[linear-gradient(rgba(59,130,246,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.12)_1px,transparent_1px)] bg-[size:40px_40px]">
+        </div>
+
+        <div class="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-blue-500/10 blur-[120px]"></div>
+        <div class="absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-sky-500/10 blur-[120px]"></div>
+
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+            <!-- Content -->
+            <div class="flex flex-col items-start gap-7">
+
+                <span
+                    class="flex items-center gap-2 border border-blue-500/30 bg-blue-500/10 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
+                    <span class="size-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    ARIYAN DRIVE |
+                    <span class="text-amber-500 font-black">ابزار اشتراک پرو</span>
+                </span>
+
+                <h2 class="text-4xl sm:text-6xl font-black leading-tight">
+                    فایل‌هایت را
+                    <span class="text-blue-500">همراه داشته باش</span>
+                </h2>
+
+                <p class="text-slate-500 text-sm sm:text-base leading-9 max-w-xl">
+                    با آریان درایو فایل‌های خودت را آپلود، ذخیره و مدیریت کن.
+                    فضایی یکپارچه برای نگهداری اسناد، تصاویر، ویدیوها و فایل‌های شخصی؛
+                    با امکان دسترسی به سرویس در شرایط محدودیت اینترنت بین‌المللی،
+                    در صورت فعال بودن زیرساخت داخلی.
+                </p>
+
+                <!-- Buttons -->
+                <div class="flex flex-wrap gap-3">
+                    <a href="#upload"
+                        class="bg-blue-600 hover:bg-blue-500 active:scale-95 transition-all text-white font-black px-7 py-3.5 rounded-xl">
+                        آپلود فایل
+                    </a>
+
+                    <a href="#my-files"
+                        class="border border-blue-500/30 hover:bg-blue-500/10 transition-all px-7 py-3.5 rounded-xl text-blue-600">
+                        ورود به درایو
+                    </a>
+                </div>
+
+                <!-- Features -->
+
+            </div>
+
+            <!-- Drive Preview -->
+            <div class="relative w-full max-w-xl mx-auto">
+
+                <div class="absolute -inset-2 bg-blue-500/10 blur-2xl rounded-3xl"></div>
+
+                <div
+                    class="relative bg-[#08111f] border border-blue-500/30 rounded-2xl overflow-hidden shadow-2xl shadow-blue-950/30">
+
+                    <!-- Header -->
+                    <div
+                        class="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-blue-500/20 bg-[#0d192a]">
+
+                        <div class="flex items-center gap-2">
+                            <span class="size-3 rounded-full bg-red-500"></span>
+                            <span class="size-3 rounded-full bg-yellow-500"></span>
+                            <span class="size-3 rounded-full bg-green-500"></span>
+                        </div>
+
+                        <span class="text-xs text-blue-400 font-mono" dir="ltr">
+                            ariyan-drive/storage
+                        </span>
+
+                        <span class="text-[10px] text-slate-500">DRIVE</span>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="p-5 sm:p-7 font-mono text-xs sm:text-sm leading-8" dir="ltr">
+
+
+
+                        <div class="flex items-center justify-between gap-3 text-slate-300">
+                            <span class="flex items-center gap-2">
+                                <span class="text-blue-400">▣</span> Documents.pdf
+                            </span>
+                            <span class="text-slate-500">2.4 MB</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 text-slate-300">
+                            <span class="flex items-center gap-2">
+                                <span class="text-emerald-400">▣</span> Project.zip
+                            </span>
+                            <span class="text-slate-500">18.6 MB</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 text-slate-300">
+                            <span class="flex items-center gap-2">
+                                <span class="text-purple-400">▣</span> Images.png
+                            </span>
+                            <span class="text-slate-500">5.2 MB</span>
+                        </div>
+
+                        <div class="my-5 border-t border-blue-500/10"></div>
+
+                        <p class="text-blue-400">$ drive.storage --usage</p>
+
+                        <div class="flex justify-between text-slate-400">
+                            <span>Used storage</span>
+                            <span class="text-blue-400">6.4 GB / 20 GB</span>
+                        </div>
+
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3">
+                            <div class="w-[32%] h-full bg-blue-500 rounded-full"></div>
+                        </div>
+
+                        <div class="mt-6 flex items-center gap-2 text-emerald-400">
+                            <span class="size-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="text-[10px] tracking-widest">DRIVE SYSTEM READY</span>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-5 sm:gap-8 pt-7 border-t border-blue-100 w-full max-w-lg">
+
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black text-blue-600">UPLOAD</h3>
+                        <p class="text-xs text-slate-500 mt-2">آپلود آسان</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black text-blue-600">SECURE</h3>
+                        <p class="text-xs text-slate-500 mt-2">ذخیره‌سازی امن</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black text-blue-600">DRIVE</h3>
+                        <p class="text-xs text-slate-500 mt-2">مدیریت فایل‌ها</p>
+                    </div>
+
+                </div>
+
+                <!-- Floating Card -->
+
+            </div>
+        </div>
+    </section>
+
+<section id="slider" dir="rtl" class="max-w-7xl mx-auto  py-6 ">
+        <div class="slider relative overflow-hidden rounded-3xl">
+
+            <!-- Track -->
+            <div class="slider-track flex transition-transform duration-700 ease-out will-change-transform">
+
+                <!-- Slide 1 -->
+                <div class="slider-slide w-full flex-shrink-0">
+                    <div class="relative h-[420px] sm:h-[500px] rounded-3xl overflow-hidden
+                            bg-gradient-to-br from-blue-600 to-blue-900
+                            flex items-center justify-center text-center px-6">
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-block text-xs font-bold text-blue-200
+                                     bg-white/10 border border-white/20 px-4 py-2 rounded-full mb-5">
+                                ARIYAN DRIVE
+                            </span>
+                            <h2 class="text-4xl sm:text-6xl font-black text-white leading-tight">
+                                فایل‌هایت را همراه داشته باش
+                            </h2>
+                            <p class="text-blue-100 mt-5 leading-8">
+                                آپلود، ذخیره و مدیریت فایل‌ها در یک فضای یکپارچه
+                            </p>
+                            <a href="#files" class="inline-block mt-8 bg-white text-blue-700 font-black
+                                  px-8 py-3.5 rounded-xl hover:bg-blue-50 transition-colors">
+                                شروع کن
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slider-slide w-full flex-shrink-0 radar-pattern">
+                    <div class="radar-center"></div>
+                    <div class="relative h-[420px] sm:h-[500px] rounded-3xl overflow-hidden
+                            bg-gradient-to-br from-emerald-600 to-emerald-900
+                            flex items-center justify-center text-center px-6">
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-block text-xs font-bold text-emerald-200
+                                     bg-white/10 border border-white/20 px-4 py-2 rounded-full mb-5">
+                                CYBER TOOLS
+                            </span>
+                            <h2 class="text-4xl sm:text-6xl font-black text-white leading-tight">
+                                ابزارهای سایبری در یک هاب
+                            </h2>
+                            <p class="text-emerald-100 mt-5 leading-8">
+                                مجموعه‌ای از ابزارهای کاربردی و اسکریپت‌های پایتونی
+                            </p>
+                            <a href="#tools" class="inline-block mt-8 bg-white text-emerald-700 font-black
+                                  px-8 py-3.5 rounded-xl hover:bg-emerald-50 transition-colors">
+                                مشاهده ابزارها
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slider-slide w-full flex-shrink-0 pattern-waves">
+                    <div class="relative h-[420px] sm:h-[500px] rounded-3xl overflow-hidden
+                            bg-gradient-to-br 
+                            flex items-center justify-center text-center px-6">
+                        <div class="relative z-10 max-w-2xl">
+                            <span
+                                class="inline-block text-xs font-bold text-slate-300
+                                     bg-white/10 border border-white/20 px-4 py-2 rounded-full overflow-hidden w-30 h-2[y 0  object-center">
+                                <img class="object-center object-cover" src="{% static 'favicon.jpeg' %}" alt="">
+                            </span>
+                            <h2 class="text-4xl sm:text-6xl font-black text-blue-700 leading-tight">
+                                دارالترجمه رسمی آریان
+                            </h2>
+                            <p class="text-slate-300 mt-5 leading-8 sm:line-clamp-2 line-clamp-1">
+                                دارالترجمه رسمی آريان درسال 1381 درميدان انقلاب تهران تاسيس گرديد و با بهره گيری از
+                                سالها تجربه مفيد در زمينه ترجمه و ارائه خدمات مرتبط همواره آماده همکاری با افراد حقيقی و
+                                حقوقی، شرکتهای بازرگانی، مراکز علمي و دانشگاهی و دانشجويان عزيز می باشد . و در اين سالها
+                                اصل بر صداقت و رضايت مشتری بوده است. ترجمه کليه زبانها تحت پوشش هستند و متخصصين هر رشته
+                                توسط مترجمان مجرب تائيد شده است.
+                            </p>
+                            <a href="#about" class="inline-block mt-8 bg-white text-slate-900 font-black
+                                  px-8 py-3.5 rounded-xl hover:bg-slate-100 transition-colors">
+                                ورود به ariyantranslate.com
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Prev / Next -->
+            <button class="slider-prev absolute top-1/2 -translate-y-1/2 right-4 z-20
+                       size-12 rounded-full bg-white/90 hover:bg-white text-slate-800
+                       flex items-center justify-center shadow-lg transition-all
+                       hover:scale-110 active:scale-95" aria-label="قبلی">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg>
+            </button>
+
+            <button class="slider-next absolute top-1/2 -translate-y-1/2 left-4 z-20
+                       size-12 rounded-full bg-white/90 hover:bg-white text-slate-800
+                       flex items-center justify-center shadow-lg transition-all
+                       hover:scale-110 active:scale-95" aria-label="بعدی">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6" />
+                </svg>
+            </button>
+
+            <!-- Dots -->
+            <div class="slider-dots absolute bottom-5 left-1/2 -translate-x-1/2 z-20
+                    flex items-center gap-2"></div>
+
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="max-w-7xl mx-auto px-2 py-6">
+  <div class="flex items-center gap-3 mb-4
+              before:content-[''] before:block before:flex-1 before:h-[1.5px] before:bg-[#979690]
+              font-pixel text-xl sm:text-2xl">
+    آهنگ‌های ویبره‌ای (بتا روی موبایل)
+  </div>
+
+  <div id="music-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</section>
+
+<style>
+.music-card--vibrate {
+  animation: music-vibrate 0.35s linear infinite;
+}
+
+@keyframes music-vibrate {
+  0% { transform: translate3d(0,0,0) rotate(0); }
+  20% { transform: translate3d(-1.5px,1px,0) rotate(-0.6deg); }
+  40% { transform: translate3d(1.5px,-1px,0) rotate(0.6deg); }
+  60% { transform: translate3d(-1px,-1px,0) rotate(-0.4deg); }
+  80% { transform: translate3d(1px,1px,0) rotate(0.4deg); }
+  100% { transform: translate3d(0,0,0) rotate(0); }
+}
+
+.music-card.is-playing {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 2px rgba(139,92,246,.2),
+              0 8px 32px rgba(0,0,0,.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-card--vibrate {
+    animation: none;
+  }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const list = document.getElementById("music-list");
+    if (!list) return;
+
+    // ========================================
+    // نت‌های اختصاصی آهنگ بالا پایین - رضا صادقی
+    // فرمت هر عضو: [زمان شروع برحسب ms، مدت ویبره]
+    // ========================================
+
+    const balaPaeenVibrationEvents = [
+  [90,55],[210,30],[440,35],[750,51],[1190,46],[1360,43],[1650,44],[2110,55],[2280,49],[2580,55],
+  [3030,55],[3210,26],[3500,44],[4110,35],[4410,43],[4720,25],[4870,36],[5050,42],[5340,41],[5630,25],
+  [5790,36],[5970,31],[6290,36],[6710,41],[6900,27],[7050,30],[7190,35],[7480,25],[7640,50],[7810,42],
+  [8100,44],[8290,26],[8400,29],[8560,49],[8740,49],[9030,55],[9210,25],[9340,25],[9490,55],[9660,47],
+  [9830,25],[9970,45],[10420,55],[10890,41],[11180,25],[11340,34],[11500,35],[11660,25],[11810,55],[11980,30],
+  [12100,32],[12260,50],[12430,49],[12730,55],[13010,29],[13180,47],[13350,46],[13650,48],[13830,29],[13940,35],
+  [14110,55],[14270,33],[14580,55],[14860,28],[15030,32],[15190,37],[15500,55],[15670,34],[15780,25],[15950,48],
+  [16120,42],[16430,55],[16700,25],[16880,47],[17040,44],[17200,25],[17350,55],[17520,25],[17630,35],[17800,46],
+  [17970,42],[18270,55],[18560,25],[18720,31],[18900,27],[19040,25],[19190,47],[19370,30],[19480,32],[19640,34],
+  [19820,47],[20120,55],[20390,25],[20570,55],[20730,39],[21040,55],[21210,27],[21320,28],[21490,38],[21650,35],
+  [21960,55],[22240,25],[22420,53],[22580,38],[22880,47],[23050,28],[23170,30],[23340,55],[23510,43],[23810,55],
+  [24090,30],[24270,55],[24420,49],[24580,25],[24730,34],[24900,26],[25030,32],[25190,39],[25360,40],[25500,25],
+  [25660,54],[26120,35],[26590,44],[26850,51],[27210,36],[27360,28],[27870,25],[28060,49],[28490,30],[28740,53],
+  [28910,33],[29060,29],[29320,55],[29450,40],[29860,55],[30050,35],[30220,39],[30540,28],[30680,33],[30850,40],
+  [31200,32],[31540,25],[31640,37],[31770,39],[31940,37],[32240,25],[32400,28],[32530,33],[32740,34],[33050,40],
+  [33500,30],[33650,32],[33810,36],[33970,48],[34230,32],[34470,55],[34590,32],[34730,25],[34900,38],[35070,32],
+  [35230,37],[35500,44],[35650,27],[35810,34],[35950,30],[36090,31],[36210,35],[36430,27],[36570,27],[36770,39],
+  [37200,40],[37320,54],[37660,55],[37950,30],[38260,52],[38420,27],[38560,32],[38710,31],[38870,34],[39190,38],
+  [39330,33],[39630,30],[39800,29],[39960,31],[40130,43],[40270,27],[40440,34],[40700,40],[40870,29],[41010,45],
+  [41190,29],[41350,48],[41690,28],[41810,42],[41970,25],[42110,27],[42260,29],[42400,31],[42550,26],[42680,31],
+  [42840,47],[43190,55],[43460,41],[43650,39],[43820,25],[43950,33],[44120,27],[44360,32],[44560,29],[44730,52],
+  [44890,25],[45040,40],[45330,44],[45520,35],[45660,26],[45800,31],[45970,26],[46230,29],[46360,30],[46580,52],
+  [46730,27],[46880,39],[47050,32],[47190,33],[47370,38],[47520,29],[47840,27],[48080,27],[48260,26],[48400,45],
+  [48560,28],[48740,49],[49010,28],[49190,28],[49340,31],[49490,25],[49670,44],[49940,34],[50070,33],[50270,35],
+  [50570,55],[50850,31],[51060,39],[51200,29],[51340,26],[51500,39],[51780,40],[51960,27],[52120,29],[52420,55],
+  [52710,28],[53050,33],[53190,25],[53360,40],[53550,26],[53640,26],[53770,30],[53980,28],[54100,25],[54260,55],
+  [54420,38],[54760,42],[54890,32],[55220,42],[55770,31],[55940,34],[56120,26],[56250,25],[56400,45],[56610,37],
+  [56750,28],[56870,33],[57070,31],[57310,44],[57500,26],[57640,40],[57810,29],[58260,25],[58430,41],[58600,29],
+  [58710,32],[58860,42],[59090,25],[59330,42],[59460,48],[59680,25],[59810,29],[59960,29],[60090,38],[60270,43],
+  [60550,28],[60710,33],[61020,29],[61180,27],[61360,25],[61490,25],[61640,35],[61810,29],[61940,29],[62090,27],
+  [62270,50],[62400,33],[62610,32],[62860,37],[63210,34],[63510,45],[63970,28],[64140,26],[64270,28],[64430,33],
+  [65060,30],[65360,45],[65830,25],[66270,55],[66560,30],[66720,28],[67200,46],[67680,27],[67820,26],[68120,44],
+  [68420,32],[68760,33],[69060,39],[69530,25],[69670,25],[69810,25],[69960,42],[70250,25],[70460,27],[70600,31],
+  [70890,40],[71160,25],[71370,26],[71520,25],[71660,25],[71810,31],[72100,25],[72230,32],[72330,29],[72430,41],
+  [72740,48],[73380,25],[73660,52],[73940,29],[74110,28],[74280,25],[74590,29],[74880,25],[75060,25],[75190,34],
+  [75500,38],[75790,40],[76140,27],[76430,40],[77060,26],[77350,50],[77630,25],[77980,27],[78280,47],[78740,26],
+  [78910,25],[79040,26],[79200,31],[79840,31],[80130,42],[80620,25],[80760,25],[81040,55],[81330,27],[81970,49],
+  [82450,30],[82590,27],[82730,26],[82890,38],[83200,31],[83530,27],[83830,39],[84300,25],[84440,25],[84580,25],
+  [84730,50],[85020,25],[85220,25],[85370,31],[85660,44],[86130,26],[86290,27],[86590,32],[86880,27],[87000,32],
+  [87100,28],[87200,45],[87510,55],[87990,25],[88140,25],[88430,51],[88700,25],[88880,28],[89060,27],[89370,37],
+  [89650,25],[89820,25],[89960,35],[90260,29],[90550,28],[90910,30],[91200,45],[91680,27],[92120,32],[92300,25],
+  [92410,30],[92580,25],[92750,25],[92880,28],[93050,31],[93210,25],[93340,30],[93510,35],[93670,25],[93800,25],
+  [93970,32],[94260,25],[94430,28],[94600,25],[94720,27],[94890,47],[95050,30],[95180,29],[95360,30],[95520,28],
+  [95650,25],[95810,31],[96110,32],[96280,36],[96450,25],[96570,29],[96740,44],[96900,28],[97030,29],[97200,29],
+  [97340,26],[97490,32],[97660,41],[97820,40],[97940,38],[98250,35],[98420,25],[98580,51],[98750,30],[98880,25],
+  [99050,31],[99330,33],[99500,25],[99790,25],[99970,35],[100130,27],[100260,25],[100430,41],[100600,25],[100720,28],
+  [100890,39],[101050,28],[101190,25],[101350,40],[101630,25],[101820,45],[101980,29],[102120,25],[102270,45],[102450,25],
+  [102560,34],[102730,28],[102900,35],[103050,25],[103190,36],[103480,25],[103660,52],[103830,27],[103950,25],[104120,43],
+  [104290,27],[104410,28],[104580,46],[104730,30],[104880,25],[105040,45],[105210,31],[105330,41],[105510,26],[105630,41],
+  [105820,25],[105970,47],[106130,25],[106260,26],[106440,33],[106590,25],[106720,35],[106890,25],[107480,26],[107660,29],
+  [108100,31],[108560,38],[109020,30],[109160,32],[109340,37],[109510,36],[109690,30],[110000,31],[110130,30],[110310,25],
+  [110610,26],[110890,32],[111200,38],[111570,26],[111820,35],[111970,32],[112420,31],[112540,33],[112730,42],[112900,32],
+  [113060,41],[113360,32],[113660,36],[113990,33],[114560,26],[114880,29],[115050,36],[115250,30],[115490,31],[115630,37],
+  [115980,44],[116190,27],[116400,35],[116540,32],[116690,45],[116870,38],[117330,33],[117520,47],[117810,26],[117970,25],
+  [118250,37],[118510,52],[118710,35],[118880,35],[119090,25],[119280,33],[119470,33],[119620,28],[119790,42],[120070,47],
+  [120250,35],[120550,34],[120650,35],[120820,33],[121010,41],[121500,29],[121630,28],[121930,28],[122260,33],[122460,28],
+  [122600,34],[122900,25],[123070,32],[123190,32],[123330,26],[123530,25],[123770,32],[123910,29],[124080,55],[124260,25],
+  [124440,52],[124710,26],[124900,33],[125030,28],[125180,33],[125360,41],[125520,28],[125630,38],[125970,41],[126290,34],
+  [126590,36],[126890,34],[127050,28],[127210,34],[127490,31],[127820,51],[128400,28],[128600,28],[128710,36],[128880,32],
+  [129050,32],[129330,32],[129540,31],[129810,25],[130250,27],[130440,28],[130570,26],[130720,25],[130870,29],[131160,55],
+  [131330,25],[131500,55],[131830,32],[132090,25],[132200,33],[132390,29],[132770,35],[133340,43],[133510,29],[133660,27],
+  [133800,31],[133960,35],[134120,32],[134290,46],[134580,35],[134780,25],[134890,28],[135180,43],[135340,32],[135480,28],
+  [135590,35],[135970,48],[136150,28],[136280,27],[136430,49],[136720,25],[137020,31],[137200,25],[137370,34],[137500,30],
+  [137660,34],[137970,25],[138120,25],[138330,31],[138540,25],[138680,28],[138870,44],[139030,35],[139470,33],[139680,25],
+  [139820,26],[140180,31],[140410,25],[140680,44],[140910,31],[141060,37],[141330,46],[141500,29],[142060,30],[142240,38],
+  [142360,33],[142590,27],[142720,25],[142890,41],[143160,32],[143260,37],[143510,25],[143650,29],[143820,34],[144100,32],
+  [144430,27],[144580,25],[144750,27],[145070,35],[145240,25],[145560,29],[145680,29],[146020,35],[146270,55],[146880,28],
+  [147090,28],[147190,31],[147390,27],[147560,25],[147770,51],[147980,30],[148280,25],[148420,40],[148710,43],[149330,33],
+  [149610,42],[149760,40],[149990,29],[150130,25],[150290,28],[150560,26],[150900,31],[151200,33],[151480,35],[151590,34],
+  [151820,32],[151960,25],[152130,33],[152290,27],[152400,30],[152640,42],[152760,27],[152890,26],[153050,28],[153310,50],
+  [153630,30],[153970,30],[154240,32],[154500,32],[154600,31],[154900,36],[155150,37],[155380,33],[155520,28],[155660,30],
+  [155810,41],[156070,52],[156380,30],[156740,35],[157010,55],[157320,42],[157490,26],[157660,34],[157830,27],[157960,37],
+  [158130,40],[158280,25],[158420,26],[158590,33],[159060,25],[159180,29],[159350,32],[159500,33],[159780,27],[159960,30],
+  [160140,28],[160420,34],[160690,32],[160910,36],[161050,43],[161200,25],[161350,49],[161620,44],[161960,34],[162110,25],
+  [162260,30],[162550,33],[162890,34],[163040,25],[163170,49],[163400,27],[163520,26],[163660,40],[163830,27],[163970,28],
+  [164100,41],[164390,30],[164740,32],[164890,25],[165040,32],[165310,35],[165630,26],[165970,30],[166420,25],[166540,45],
+  [166710,29],[166890,26],[167030,27],[167170,41],[167380,41],[167640,33],[167820,31],[168090,47],[168260,25],[168410,31],
+  [168590,39],[168760,31],[168880,26],[169040,25],[169200,47],[169480,33],[169630,43],[169880,25],[170100,28],[170240,47],
+  [170460,30],[170580,32],[170720,27],[170860,41],[171040,51],[171320,27],[171520,55],[171770,27],[171910,31],[172140,25],
+  [172270,25],[172410,35],[172580,25],[172710,28],[172850,28],[173040,55],[173170,34],[173370,28],[173630,37],[173980,28],
+  [174270,31],[174740,27],[175030,25],[175210,52],[175850,33],[176130,45],[176610,26],[177040,55],[177330,26],[177490,30],
+  [177970,37],[178440,28],[178590,26],[178730,25],[178890,44],[179200,30],[179530,29],[179830,33],[180290,25],[180440,25],
+  [180570,25],[180730,44],[181020,25],[181230,26],[181360,27],[181650,28],[182140,26],[182290,26],[182430,25],[182580,31],
+  [182880,26],[183010,31],[183100,30],[183200,46],[183510,52],[184000,25],[184160,25],[184430,49],[184700,26],[184880,30],
+  [185050,26],[185360,33],[185640,25],[185830,27],[185960,36],[186260,31],[186550,28],[186910,27],[187200,43],[187670,25],
+  [187830,25],[188120,44],[188410,25],[188750,33],[189040,35],[189510,29],[189670,28],[189810,25],[189970,42],[190500,26],
+  [190610,31],[190900,46],[191390,25],[191530,25],[191810,55],[192100,30],[192260,30],[192740,55],[193210,28],[193360,28],
+  [193500,25],[193660,45],[193960,32],[194180,25],[194300,34],[194590,27],[195210,25],[195500,49],[195790,26],[195990,25],
+  [196130,26],[196420,30],[197060,25],[197200,25],[197350,31],[197640,25],[197770,30],[197970,45],[198280,49],[198760,25],
+  [199200,54],[199470,25],[199650,34],[199810,25],[200130,38],[200410,25],[200590,26],[200730,33],[201050,32],[201330,40],
+  [201690,27],[201970,33],[202880,30],[203200,26],[203520,32],[203810,51],[204020,25],[204270,49],[204460,25],[204740,37],
+  [205160,30],[205360,37],[205660,55],[206110,49],[206300,31],[206580,40],[206990,36],[207200,41],[207490,53],[207790,25],
+  [207960,55],[208140,34],[208430,49],[208720,25],[208860,33],[209050,55],[209340,38],[209650,25],[209810,55],[209980,31],
+  [210120,25],[210280,36],[210550,26],[210710,29],[210890,38],[211200,55],[211480,28],[211650,47],[211830,29],[212120,40],
+  [212400,31],[212570,31],[212730,44],[213040,50],[213320,25],[213500,55],[213670,29],[213960,41],[214150,26],[214250,31],
+  [214400,30],[214580,55],[214740,25],[214890,55],[215170,36],[215350,55],[215520,31],[215810,44],[216090,33],[216250,30],
+  [216420,55],[216580,25],[216730,40],[216910,35],[217030,30],[217200,55],[217370,40],[217510,25],[217660,41],[217930,25],
+  [218070,30],[218200,38],[218560,42],[219040,41],[219200,43],[219500,35],[219770,34],[219940,25],[220120,26],[220280,25],
+  [220420,40],[220700,43],[220890,55],[221050,37],[221200,25],[221350,40],[221630,34],[221800,25],[221930,55],[222130,25],
+  [222260,46],[222550,34],[222730,29],[222880,32],[223050,25],[223190,46],[223470,28],[223600,25],[223730,42],[223960,28],
+  [224120,42],[224390,52],[224580,30],[224750,32],[224910,28],[225050,33],[225310,25],[225580,46],[225790,27],[225950,42],
+  [226210,30],[226420,36],[226580,42],[226900,38],[227180,34],[227300,27],[227500,32],[227640,34],[227800,44],[228080,31],
+  [228270,25],[228430,35],[228560,29],[228750,39],[228950,31],[229370,29],[229650,31],[230110,55],[230260,55],[230580,50],
+  [230880,27],[231210,31],[231340,35],[231500,31],[231670,31],[231840,29],[231970,25],[232120,46],[232270,25],[232430,55],
+  [232700,34],[232880,25],[233020,34],[233200,37],[233370,37],[233630,48],[233970,27],[234110,26],[234270,38],[234430,27],
+  [234570,27],[234890,30],[235040,28],[235190,41],[235470,32],[235810,29],[235950,26],[236130,35],[236400,32],[236750,25],
+  [237070,25],[237320,25],[237650,40],[237800,25],[237950,42],[238240,42],[238590,27],[238720,25],[238890,36],[239450,42],
+  [239650,30],[239820,39],[240090,31],[240410,38],[240740,44],[241010,25],[241200,30],[241350,34],[241500,25],[241650,40],
+  [241940,25],[242280,33],[242430,25],[242570,41],[242860,35],[243200,31],[243510,28],[243780,25],[243910,35],[244120,55],
+  [244270,25],[244430,52],[244700,38],[244910,25],[245050,26],[245180,25],[245350,39],[245630,35],[245870,34],[245980,34],
+  [246550,25],[246720,39],[246890,29],[247190,54],[247650,30],[247780,33],[247940,32],[248110,27],[248250,25],[248400,42],
+  [248610,37],[248750,25],[248870,37],[249050,34],[249320,49],[249490,26],[249640,29],[249810,28],[249990,30],[250110,27],
+  [250270,25],[250430,47],[250590,25],[250710,36],[250860,42],[251100,26],[251330,36],[251470,44],[251650,32],[251790,33],
+  [251950,27],[252090,49],[252270,45],[252560,27],[252720,51],[253020,29],[253170,28],[253360,25],[253490,25],[253640,38],
+  [253900,31],[254060,38],[254260,38],[254390,38],[254860,32],[254980,29],[255210,31],[255510,42],[255960,25],[256250,30],
+  [256440,44],[256740,31],[256960,27],[257080,32],[257360,34],[258090,25],[258270,55],[258580,37],[258720,35],[258960,25],
+  [259200,54],[259670,26],[259950,31],[260120,40],[260420,35],[260640,25],[260760,35],[261060,29],[261660,25],[261790,25],
+  [261960,39],[262260,26],[262450,30],[262600,31],[262890,47],[263150,26],[263320,25],[263520,25],[263640,25],[263810,32],
+  [264110,26],[264330,35],[264430,51],[264740,55],[265070,26],[265230,25],[265370,25],[265660,55],[265940,25],[266100,34],
+  [266280,25],[266600,41],[267050,29],[267180,36],[267490,31],[267790,46],[268140,28],[268430,53],[268900,27],[269050,25],
+  [269350,47],[269640,28],[269980,31],[270270,34],[270460,25],[270740,30],[270900,31],[271020,33],[271210,55],[271360,27],
+  [271480,29],[271840,33],[272130,44],[272760,25],[273040,55],[273320,25],[273970,44],[274440,30],[274600,26],[274730,25],
+  [274890,50],[275190,30],[275530,33],[275830,41],[276290,26],[276440,25],[276730,51],[277020,25],[277230,27],[277370,32],
+  [277650,30],[278290,25],[278430,25],[278570,29],[278870,25],[279000,31],[279200,44],[279510,49],[280000,25],[280140,25],
+  [280430,50],[280700,25],[280880,26],[281040,27],[281370,37],[281640,25],[281820,27],[281960,37],[282260,33],[282560,36],
+  [282910,28],[283200,55],[284110,26]
+];
+
+    // تقویت ویبره از دقیقه ۱ تا ۱:۳۰
+for (let i = 0; i < balaPaeenVibrationEvents.length; i++) {
+    const [time, duration] = balaPaeenVibrationEvents[i];
+
+    if (time >= 60000 && time <= 90000) {
+        balaPaeenVibrationEvents[i] = [
+            time,
+            Math.min(Math.round(duration * 1.8), 100)
+        ];
+    }
+}
+// تقویت تمام ویبره‌های آهنگ
+for (let i = 0; i < balaPaeenVibrationEvents.length; i++) {
+    const [time, duration] = balaPaeenVibrationEvents[i];
+
+    balaPaeenVibrationEvents[i] = [
+        time,
+        Math.min(Math.round(duration * 1.7), 100)
+    ];
+}
+let balaPaeenVibrationTimers = [];
+
+    let activeCard = null;
+    let activeTimer = null;
+    let activeAudio = null;
+    let playToken = 0;
+
+    // ========================================
+    // شروع ویبره اختصاصی هماهنگ با موزیک
+    // ========================================
+
+    function startBalaPaeenVibration(audio, events) {
+
+        stopBalaPaeenVibration();
+
+        if (!("vibrate" in navigator) || !audio) return;
+
+        const startTime = audio.currentTime;
+
+        for (const [timeMs, durationMs] of events) {
+
+            const delay = timeMs - startTime * 1000;
+
+            if (delay < 0) continue;
+
+            const timer = setTimeout(() => {
+
+                if (
+                    audio !== activeAudio ||
+                    audio.paused
+                ) return;
+
+                navigator.vibrate(durationMs);
+
+            }, delay);
+
+            balaPaeenVibrationTimers.push(timer);
+        }
+    }
+
+    // ========================================
+    // توقف ویبره اختصاصی
+    // ========================================
+
+    function stopBalaPaeenVibration() {
+
+        for (const timer of balaPaeenVibrationTimers) {
+            clearTimeout(timer);
+        }
+
+        balaPaeenVibrationTimers = [];
+
+        if ("vibrate" in navigator) {
+            navigator.vibrate(0);
+        }
+    }
+
+    // ========================================
+    // لیست آهنگ‌ها
+    // ========================================
+
+    const tracks = [
+
+        // 1. کریسمس
+        {
+            title: "کریسمس 🎄",
+            artist: "Jingle Bells",
+            cover: "{% static 'christmas.jpg' %}",
+
+            vibrate: [
+                25,20,25,20,25,60,
+                25,20,25,20,25,60,
+                25,20,25,20,25,20,25,20,25,80,
+                40,30,40,30,40,120,
+                25,20,25,20,25,60,
+                25,20,25,20,25,60,
+                150,60,150,60,250,100,
+                200,80,300,120,
+                500,1,500,1,1000,1,2000
+            ]
+        },
+
+        // 2. شب یلدای منی
+        {
+            title: "شب یلدای منی 🍉",
+            artist: "از روی نت (۶/۸)",
+            cover: "{% static 'cover1.jpg' %}",
+
+            vibrate: [
+                60,30,60,30,60,60,
+                30,15,30,15,30,30,
+                30,15,30,15,30,60,
+                120,40,60,30,60,60,
+                90,40,90,80,
+                60,30,60,30,60,60,
+                90,40,90,80,
+                30,15,30,15,30,30,
+                30,15,30,15,30,60,
+                60,20,60,20,90,60,
+                120,30,120,60,
+                90,30,60,30,60,80,
+                60,30,60,30,60,60,
+                30,15,30,15,30,30,
+                120,40,60,30,60,60,
+                90,40,90,80,
+                200,100,150,150
+            ]
+        },
+
+        // 3. بالا پایین - رضا صادقی
+        {
+            title: "بالا پایین ❤️",
+            artist: "رضا صادقی",
+            cover: "{% static 'bala-paeen.jpg' %}",
+            audio: "{% static 'rezabalapaiien.mp3' %}",
+            vibration: balaPaeenVibrationEvents
+        },
+        {
+            title: "گل رویایی",
+            artist: "رضا صادقی",
+            cover: "{% static 'bala-paeen.jpg' %}",
+            audio: "{% static 'rezabalapaiien.mp3' %}",
+            vibration: balaPaeenVibrationEvents
+        },
+
+        // 4. ضربان قلب
+        {
+            title: "ضربان قلب",
+            artist: "قوی و بلند",
+            cover: "{% static 'cover2.jpg' %}",
+
+            vibrate: [
+                40,80,60,400,
+                40,80,60,400,
+                60,100,80,500,
+                60,100,80,500,
+                80,120,100,600
+            ]
+        },
+
+        // 5. قطار
+        {
+            title: "قطار",
+            artist: "ریتم تند",
+            cover: "{% static 'cover3.jpg' %}",
+
+            vibrate: [
+                20,20,20,20,20,20,20,20,20,20,200,
+                30,25,30,25,30,25,30,25,30,250,
+                50,40,50,40,50,40,50,300,
+                80,60,80,60,80,400
+            ]
+        },
+
+        // 6. زنگ اعلان
+        {
+            title: "زنگ اعلان",
+            artist: "متوسط",
+            cover: "{% static 'cover4.jpg' %}",
+
+            vibrate: [
+                50,40,50,40,50,50,
+                60,50,60,50,60,40,
+                80,60,80,60,80,50
+            ]
+        },
+
+        // 7. موج نرم
+        {
+            title: "موج نرم",
+            artist: "کوتاه و بلند",
+            cover: "{% static 'cover5.jpg' %}",
+
+            vibrate: [
+                10,100,15,100,20,100,25,100,30,200,
+                60,150,80,150,120,300,
+                30,100,50,100,80,200
+            ]
+        }
+
+    ];
+
+    // ========================================
+    // توقف همه چیز
+    // ========================================
+
+    function stopMusic() {
+
+        playToken++;
+
+        if (activeTimer) {
+            clearTimeout(activeTimer);
+            activeTimer = null;
+        }
+
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio.currentTime = 0;
+            activeAudio = null;
+        }
+
+        stopBalaPaeenVibration();
+
+        if (activeCard) {
+
+            activeCard.classList.remove(
+                "music-card--vibrate",
+                "is-playing"
+            );
+
+            activeCard = null;
+        }
+    }
+
+    // ========================================
+    // پخش ویبره معمولی
+    // ========================================
+
+    function playVibration(pattern, token, card) {
+
+        if (!("vibrate" in navigator)) return;
+
+        const duration = pattern.reduce(
+            (sum, value) => sum + value,
+            0
+        );
+
+        function loop() {
+
+            if (
+                token !== playToken ||
+                activeCard !== card
+            ) return;
+
+            navigator.vibrate(pattern);
+
+            activeTimer = setTimeout(
+                loop,
+                duration + 30
+            );
+        }
+
+        loop();
+    }
+
+    // ========================================
+    // پخش موزیک و ویبره
+    // ========================================
+
+    async function playMusic(card, track) {
+
+        stopMusic();
+
+        const token = playToken;
+
+        activeCard = card;
+
+        card.classList.add(
+            "music-card--vibrate",
+            "is-playing"
+        );
+
+        // اگر آهنگ فایل صوتی دارد
+        if (track.audio) {
+
+            const audio = new Audio(track.audio);
+
+            audio.preload = "auto";
+            audio.loop = false;
+
+            activeAudio = audio;
+
+            audio.addEventListener("ended", () => {
+
+                if (token === playToken) {
+                    stopMusic();
+                }
+
+            });
+
+            audio.addEventListener("error", () => {
+
+                console.error(
+                    "خطا در بارگذاری موزیک:",
+                    track.audio
+                );
+
+            });
+
+            try {
+
+                await audio.play();
+
+                if (token !== playToken) {
+                    audio.pause();
+                    return;
+                }
+
+                // ویبره اختصاصی هماهنگ با آهنگ
+                if (track.vibration) {
+
+                    startBalaPaeenVibration(
+                        audio,
+                        track.vibration
+                    );
+
+                }
+
+                // ویبره معمولی
+                else if (track.vibrate) {
+
+                    playVibration(
+                        track.vibrate,
+                        token,
+                        card
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Audio playback failed:",
+                    error
+                );
+
+                if (token === playToken) {
+                    stopMusic();
+                }
+            }
+
+        }
+
+        // آهنگ‌هایی که فقط ویبره دارند
+        else if (track.vibrate) {
+
+            playVibration(
+                track.vibrate,
+                token,
+                card
+            );
+
+        }
+    }
+
+    // ========================================
+    // ساخت کارت‌های آهنگ
+    // ========================================
+
+    tracks.forEach((track) => {
+
+        const card = document.createElement("div");
+
+        card.className = `
+            music-card relative flex items-center gap-3 p-4 rounded-2xl
+            bg-white/60 dark:bg-slate-900/60
+            border border-white/50 dark:border-white/10
+            backdrop-blur-xl
+            shadow-[0_8px_32px_rgba(0,0,0,0.12)]
+            cursor-pointer select-none
+            transition-all duration-200
+        `;
+
+        card.innerHTML = `
+            <img
+                src="${track.cover}"
+                alt=""
+                class="w-16 h-16 rounded-xl object-cover shrink-0"
+            >
+
+            <div class="min-w-0 flex-1">
+
+                <h3 class="font-black text-sm sm:text-base truncate">
+                    ${track.title}
+                </h3>
+
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    ${track.artist}
+                </p>
+
+                <p class="music-status text-[10px] text-violet-500 mt-1">
+                    ${track.audio ? "♫ موزیک + ویبره" : "♫ ویبره"}
+                </p>
+
+            </div>
+
+            <span class="music-icon text-slate-400 shrink-0">
+
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+
+                </svg>
+
+            </span>
+        `;
+
+        // کلیک روی کارت
+        card.addEventListener("click", () => {
+
+            // اگر همین آهنگ در حال پخش است، متوقف شود
+            if (activeCard === card) {
+
+                stopMusic();
+                return;
+
+            }
+
+            // پخش آهنگ جدید
+            playMusic(card, track);
+
+        });
+
+        list.appendChild(card);
+
+    });
+
+    // ========================================
+    // توقف هنگام خروج از صفحه
+    // ========================================
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (document.hidden) {
+            stopMusic();
+        }
+
+    });
+
+    window.addEventListener("pagehide", stopMusic);
+
+});
+</script>
+    <script>
+
+        document.querySelectorAll('.card-3d').forEach(card => {
+            let rafId = null;
+            let rect = null;
+            let leaveTimer = null;
+
+            const MAX_ROTATE = 8;
+            const SCALE = 1.02;
+            const LEAVE_DELAY = 100;   // دیلی خروج (ms)
+
+            function onEnter() {
+                if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+
+                rect = card.getBoundingClientRect();
+                card.classList.add('is-tilting');
+            }
+
+            function onMove(e) {
+                if (!rect) rect = card.getBoundingClientRect();
+                if (rafId) return;
+
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const nx = (x / rect.width) * 2 - 1;
+                    const ny = (y / rect.height) * 2 - 1;
+
+                    const rotateY = nx * MAX_ROTATE;
+                    const rotateX = -ny * MAX_ROTATE;
+
+                    card.style.transform =
+                        `perspective(1000px) ` +
+                        `rotateX(${rotateX.toFixed(2)}deg) ` +
+                        `rotateY(${rotateY.toFixed(2)}deg) ` +
+                        `scale3d(${SCALE}, ${SCALE}, ${SCALE})`;
+                });
+            }
+
+            function onLeave() {
+                leaveTimer = setTimeout(() => {
+                    leaveTimer = null;
+
+                    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                    rect = null;
+
+                    // ۱. اول is-tilting را حذف کن تا transition به حالت نرم برگردد
+                    card.classList.remove('is-tilting');
+
+                    // ۲. بعد transform را صفر کن — CSS انیمیشن برگشت را اجرا می‌کند
+                    //    (force reflow لازم نیست چون کلاس و transform در یک فریم عوض می‌شوند،
+                    //     اما اگر پرش دیدید، این خط را اضافه کنید)
+                    // void card.offsetWidth;
+
+                    card.style.transform =
+                        'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+                }, LEAVE_DELAY);
+            }
+            if (window.matchMedia("(min-width: 768px)").matches) {
+                card.addEventListener('mouseenter', onEnter);
+                card.addEventListener('mousemove', onMove);
+                card.addEventListener('mouseleave', onLeave);
+            }
+
+
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.querySelector('.slider');
+            if (!slider) return;
+
+            const track = slider.querySelector('.slider-track');
+            const slides = slider.querySelectorAll('.slider-slide');
+            const prevBtn = slider.querySelector('.slider-prev');
+            const nextBtn = slider.querySelector('.slider-next');
+            const dotsWrap = slider.querySelector('.slider-dots');
+            if (!slides.length) return;
+
+            const total = slides.length;
+            let index = 0;
+            let autoplayId = null;
+
+            const AUTOPLAY_MS = 2700;     // فاصله بین اسلایدها
+            const DRAG_THRESHOLD = 60;    // حداقل کشیدن برای تغییر اسلاید (px)
+
+            /* ---------- Dots ---------- */
+            const dots = [];
+            slides.forEach((_, i) => {
+                const dot = document.createElement('button');
+                dot.className = 'size-2.5 rounded-full bg-white/40 transition-all duration-300';
+                dot.setAttribute('aria-label', `اسلاید ${i + 1}`);
+                dot.addEventListener('click', () => { goTo(i); restartAutoplay(); });
+                dotsWrap.appendChild(dot);
+                dots.push(dot);
+            });
+
+            function updateDots() {
+                dots.forEach((d, i) => {
+                    const active = i === index;
+                    d.classList.toggle('bg-white', active);
+                    d.classList.toggle('w-6', active);
+                    d.classList.toggle('bg-white/40', !active);
+                    d.classList.toggle('w-2.5', !active);
+                });
+            }
+
+            /* ---------- Core ---------- */
+            function goTo(i) {
+                index = (i + total) % total;
+                // RTL: مثبت = به اسلاید بعدی
+                track.style.transform = `translateX(${index * 100}%)`;
+                updateDots();
+            }
+            function next() { goTo(index + 1); }
+            function prev() { goTo(index - 1); }
+
+            /* ---------- Autoplay ---------- */
+            function startAutoplay() {
+                stopAutoplay();
+                autoplayId = setInterval(next, AUTOPLAY_MS);
+            }
+            function stopAutoplay() {
+                if (autoplayId) { clearInterval(autoplayId); autoplayId = null; }
+            }
+            function restartAutoplay() {
+                if (autoplayId) { stopAutoplay(); startAutoplay(); }
+            }
+
+            /* ---------- Events ---------- */
+            nextBtn.addEventListener('click', () => { next(); restartAutoplay(); });
+            prevBtn.addEventListener('click', () => { prev(); restartAutoplay(); });
+
+            slider.addEventListener('mouseenter', stopAutoplay);
+            slider.addEventListener('mouseleave', startAutoplay);
+
+            document.addEventListener('visibilitychange', () => {
+                document.hidden ? stopAutoplay() : startAutoplay();
+            });
+
+            /* ---------- Swipe / Drag (Pointer Events) ---------- */
+            let dragging = false;
+            let startX = 0;
+            let currentX = 0;
+            let pointerId = null;
+
+            function onDragStart(e) {
+                // روی دکمه/لینک کلیک شد → درگ شروع نشود
+                if (e.target.closest('button, a')) return;
+
+                dragging = true;
+                startX = e.clientX;
+                currentX = 0;
+                pointerId = e.pointerId;
+
+                // موس را روی slider قفل کن تا اگر از کادر خارج شد، درگ قطع نشود
+                try { slider.setPointerCapture(pointerId); } catch (_) { }
+
+                track.style.transition = 'none';
+                stopAutoplay();
+            }
+
+            function onDragMove(e) {
+                if (!dragging || e.pointerId !== pointerId) return;
+
+                currentX = e.clientX - startX;
+                const width = slider.offsetWidth;
+                const offsetPct = (currentX / width) * 100;
+
+                // RTL: کشیدن به راست (currentX > 0) = اسلاید بعدی
+                // پس offsetPct را مثبت اضافه می‌کنیم
+                track.style.transform = `translateX(${index * 100 + offsetPct}%)`;
+            }
+
+            function onDragEnd(e) {
+                if (!dragging || (e && e.pointerId !== pointerId)) return;
+                dragging = false;
+
+                try { slider.releasePointerCapture(pointerId); } catch (_) { }
+                pointerId = null;
+
+                track.style.transition = '';
+                void track.offsetWidth;   // force reflow تا transition جدید اعمال شود
+
+                // RTL: کشیدن به راست = بعدی، به چپ = قبلی
+                if (currentX > DRAG_THRESHOLD) {
+                    next();
+                } else if (currentX < -DRAG_THRESHOLD) {
+                    prev();
+                } else {
+                    goTo(index);
+                }
+
+                startAutoplay();
+            }
+
+            slider.addEventListener('pointerdown', onDragStart);
+            slider.addEventListener('pointermove', onDragMove);
+            slider.addEventListener('pointerup', onDragEnd);
+            slider.addEventListener('pointercancel', onDragEnd);
+
+            // اگر پنجره focus از دست داد (مثلاً Alt+Tab)، درگ را تمام کن
+            window.addEventListener('blur', () => { if (dragging) onDragEnd(); });
+
+            /* ---------- Keyboard ---------- */
+            slider.setAttribute('tabindex', '0');
+            slider.addEventListener('keydown', e => {
+                if (e.key === 'ArrowLeft') { next(); restartAutoplay(); }
+                if (e.key === 'ArrowRight') { prev(); restartAutoplay(); }
+            });
+
+            /* ---------- Init ---------- */
+            updateDots();
+            startAutoplay();
+        });
+    </script>
+
+    {% endblock content %}
+

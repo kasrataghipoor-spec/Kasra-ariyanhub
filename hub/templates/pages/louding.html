@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        /* استایل ساده انیمیشن لودینگ */
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #3498db;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 50px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #content { display: none; text-align: center; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. نمایش لودینگ -->
+    <div id="loading-indicator">
+        <div class="loader"></div>
+        <p style="text-align: center;">در حال بارگذاری داده‌ها...</p>
+    </div>
+
+    <!-- 2. ظرف داده‌ها (به طور پیش‌فرض مخفی) -->
+    <div id="content">
+        <h2 id="msg"></h2>
+    </div>
+
+    <script>
+        // پس از بارگذاری DOM، درخواست غیرهمزمان را شروع کنید
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/get-data/') // آدرس API خود را جایگزین کنید
+                .then(response => response.json())
+                .then(data => {
+                    // 1. داده‌ها را در صفحه قرار دهید
+                    document.getElementById('msg').innerText = data.message;
+                    
+                    // 2. لودینگ را مخفی کنید
+                    document.getElementById('loading-indicator').style.display = 'none';
+                    
+                    // 3. محتوای داده‌ها را نمایش دهید
+                    document.getElementById('content').style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('خطا:', error);
+                    document.getElementById('loading-indicator').innerHTML = '<p>بارگذاری ناموفق بود، لطفاً دوباره تلاش کنید.</p>';
+                });
+        });
+    </script>
+</body>
+</html>

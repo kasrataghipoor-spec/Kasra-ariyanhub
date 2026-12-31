@@ -1,0 +1,811 @@
+ {% load static %}
+  <style> 
+    .perspective-container {
+    perspective: 1000px;
+}
+
+.card-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out;
+    will-change: transform;
+}
+
+.card-3d h2,
+.card-3d p {
+    transform: translateZ(35px);
+}
+  </style>
+        <div id="loader" class="fixed inset-0 z-20 flex flex-col items-center justify-center py-32">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-48 h-15 flex items-center justify-center gap-3 scroll-smooth">
+                <span class="text-2xl font-black pt-2">آریان | <span class="text-blue-600">HUB</span></span>
+                <img src="{% static 'sss1.png' %}" alt="logo" class="object-contain w-14 h-15 ">
+            </button>
+            <div class="shadow-lg w-40 h-2 rounded-2xl  overflow-hidden mt-5">
+                
+              <div class="bg-blue-800 w-40 h-2 bb"></div>
+            </div>
+        </div>
+        <div id="loader2" class="max-w-7xl mx-auto px-5 py-10 animate-pulse">
+    <div class="h-72 w-full bg-slate-200 rounded-2xl mb-5"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="h-64 bg-slate-200 rounded-2xl"></div>
+        <div class="h-64 bg-slate-200 rounded-2xl"></div>
+    </div>
+</div>
+           
+            
+    <div id="content" class="hidden relative">
+<div class="max-w-7xl mx-auto px-3 mt-5">
+    <div class="flex flex-col sm:flex-row-reverse sm:items-center sm:justify-between gap-4">
+
+        <!-- سمت راست: خوش‌آمدگویی -->
+        <div class="text-right">
+            <h1 class="text-2xl sm:text-4xl font-black text-slate-800">
+                <span id="profile-username">...</span>
+                <span id="greating" class="text-blue-500"></span>
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                به آریان هاب خوش آمدی 
+            </p>
+        </div>
+
+        <!-- سمت چپ: کارت‌های وضعیت -->
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- وضعیت -->
+            <div class="bg-white/70 backdrop-blur px-4 py-2 rounded-xl border border-blue-200 shadow-sm">
+                <p class="text-xs text-blue-600 font-bold">وضعیت</p>
+                <p id="premium-status" class="text-sm font-black text-blue-900">رایگان</p>
+            </div>
+
+            <!-- اعتبار -->
+            <div class="bg-white/70 backdrop-blur px-4 py-2 rounded-xl border border-blue-200 shadow-sm">
+                <p class="text-xs text-blue-600 font-bold">اعتبار</p>
+                <p id="premium-expires" class="text-sm font-black text-blue-900">—</p>
+            </div>
+
+            <!-- روز باقی‌مانده -->
+            <div id="predaycart" class="bg-white/70 backdrop-blur px-4 py-2 rounded-xl border border-blue-200 shadow-sm">
+                <p id="text-days" class="text-xs text-blue-600 font-bold">روز باقی‌مانده</p>
+                <p id="premium-days" class="text-sm font-black text-blue-900">∞</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <section  id="home" class=" relative flex justify-between mt-10  py-10 items-center max-w-7xl h-fit mx-auto px-1 lg:flex-row-reverse flex-col  isolate ">
+        <div class="absolute top-14 w-36 h-36 blur-3xl bg-blue-300 rounded-full -z-10 right-0"></div>
+        <div class="relative flex justify-start  items-end h-96  px-1 flex-col">
+            <div class="flex justify-center items-center gap-2 font-bold  text-blue-700 bg-blue-100 px-2.5 py-1.5 rounded-3xl">فضای ابری تو جعبه ابزار تو<span class="w-2 h-2 animate-pulse bg-blue-600 rounded-full "></span>
+                
+                
+                
+            </div>
+            <h1 class="text-5xl font-black mt-10 text-right ">فایل ها ,ابزار ها همه یک جا</h1>
+            <h2 class="text-5xl font-black mt-5 text-blue-600 text-right">راحت , سریع , دردسترس </h2>
+            <p class="text-right mt-10 text-slate-400">اپلود فایل ها و به اشتراک گزاری آن حتی در زمان قطعی نت <br>ابزار های سایبری و کاربردی رایگان</p>
+            <div class="flex sm:gap-3 gap-4 justify-center items-center sm:flex-row flex-col mt-10 sm:w-fit w-full">
+                 <a href="{% url "hub:tools" %}" class="flex  ring-2 ring-slate-200 page-link  hover:shadow-blue-600/35  h-16 w-full items-center justify-center gap-3 rounded-2xl px-10 py-4 text-base font-bold text-nowrap text-slate-600  transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl  motion-reduce:transform-none sm:w-auto ">کاوش در ابزار ها <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><!-- Icon from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><path fill="currentColor" d="M16.59 8.59L12 13.17L7.41 8.59L6 10l6 6l6-6z"/></svg></a>
+            <a href="{% url "hub:file_list" %}" class="flex  bg-blue-600 shadow-blue-600/20 page-link hover:bg-blue-700 hover:shadow-blue-600/35   h-16 w-full items-center justify-center gap-3 rounded-2xl px-8 text-nowrap py-4 text-base font-bold text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl  motion-reduce:transform-none sm:w-auto ">اپلود فایل  <svg xmlns="hattp://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><!-- Icon from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><path fill="currentColor" d="M19.03 3.56c-1.67-1.39-3.74-2.3-6.03-2.51v2.01c1.73.19 3.31.88 4.61 1.92zM11 3.06V1.05c-2.29.2-4.36 1.12-6.03 2.51l1.42 1.42A8.93 8.93 0 0 1 11 3.06M4.98 6.39L3.56 4.97C2.17 6.64 1.26 8.71 1.05 11h2.01c.19-1.73.88-3.31 1.92-4.61M20.94 11h2.01c-.21-2.29-1.12-4.36-2.51-6.03l-1.42 1.42A8.93 8.93 0 0 1 20.94 11M7 12l3.44 1.56L12 17l1.56-3.44L17 12l-3.44-1.56L12 7l-1.56 3.44z"/><path fill="currentColor" d="M12 21a8.96 8.96 0 0 1-7.46-4H7v-2H1v6h2v-2.7c1.99 2.84 5.27 4.7 9 4.7c4.87 0 9-3.17 10.44-7.56l-1.96-.45C19.25 18.48 15.92 21 12 21"/></svg></a>
+           
+            </div>
+        </div>
+ 
+    <div class="relative h-full w-full sm:w-150 max-w-none flex items-center justify-start sm:top-0 top-25 perspective-container sm:py-0 py-20 px-2">
+
+        <div class="profileCard_container relative p-10 border-2 border-dashed rounded-full border-spacing-4 border-gray-400/50 card-3d transition-transform duration-300 ease-out w-full lg:mt-0 mt-10">
+
+            <!-- WiFi -->
+            <button class="profile_item left-[45px] -top-[4px] absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                        <circle cx="5" cy="19" r="2" fill="#35b32e"/>
+                        <g fill="none" stroke="#35b32e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                            <path d="M4 11c2.39 0 4.68.95 6.36 2.64 1.69 1.68 2.64 3.97 2.64 6.36"/>
+                            <path d="M4 4c4.24 0 8.31 1.69 11.31 4.69 3 3 4.69 7.07 4.69 11.31"/>
+                        </g>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Tailwind -->
+            <button class="profile_item right-[45px] -top-[4px] absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg viewBox="0 0 48 48" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 9.604c-6.4 0-10.4 3.199-12 9.597 2.4-3.199 5.2-4.398 8.4-3.599 1.826.456 3.131 1.781 4.576 3.247C27.328 21.236 30.051 24 36 24c6.4 0 10.4-3.199 12-9.598-2.4 3.199-5.2 4.399-8.4 3.6-1.825-.456-3.13-1.781-4.575-3.247C32.672 12.367 29.948 9.604 24 9.604zM12 24C5.6 24 1.6 27.199 0 33.598c2.4-3.199 5.2-4.399 8.4-3.599 1.825.457 3.13 1.781 4.575 3.246 2.353 2.388 5.077 5.152 11.025 5.152 6.4 0 10.4-3.199 12-9.598-2.4 3.199-5.2 4.399-8.4 3.599-1.826-.456-3.131-1.781-4.576-3.246C20.672 26.764 17.949 24 12 24z" fill="#00acc1"/>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Figma -->
+            <button class="profile_item -left-4 top-20 absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg viewBox="0 0 128 128" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M45.5 129c11.9 0 21.5-9.6 21.5-21.5V86H45.5C33.6 86 24 95.6 24 107.5S33.6 129 45.5 129z" fill="#0acf83"/>
+                        <path d="M24 64.5C24 52.6 33.6 43 45.5 43H67v43H45.5C33.6 86 24 76.4 24 64.5z" fill="#a259ff"/>
+                        <path d="M24 21.5C24 9.6 33.6 0 45.5 0H67v43H45.5C33.6 43 24 33.4 24 21.5z" fill="#f24e1e"/>
+                        <path d="M67 0h21.5C100.4 0 110 9.6 110 21.5S100.4 43 88.5 43H67z" fill="#ff7262"/>
+                        <path d="M110 64.5c0 11.9-9.6 21.5-21.5 21.5S67 76.4 67 64.5 76.6 43 88.5 43 110 52.6 110 64.5z" fill="#1abcfe"/>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- X -->
+            <button class="profile_item -right-4 top-20 absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                        <g fill="#888888">
+                            <path d="M1 2h2.5l15 20h-2.5ZM5.5 2h2.5l15 20h-2.5Z"/>
+                        </g>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Discord -->
+            <button class="profile_item bottom-8 -left-0 absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                        <g fill="none" stroke="#326da8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                            <path d="M12 6h2l1-2c0 0 2.5.5 4 1.5 3.53 2.35 3 9.5 3 10.5-1.33 2.17-5.5 3.5-5.5 3.5l-1-2M12 6h-2l-.97-2c0 0-2.5.5-4 1.5-3.53 2.35-3 9.5-3 10.5 1.33 2.17 5.5 3.5 5.5 3.5l1-2"/>
+                            <path d="M5.5 16c5 2.5 8 2.5 13 0"/>
+                        </g>
+                        <g fill="#326da8">
+                            <circle cx="9" cy="12" r="1.5"/>
+                            <circle cx="15" cy="12" r="1.5"/>
+                        </g>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Upload -->
+            <button class="profile_item bottom-8 -right-0 absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                        <g fill="none" stroke="#435be6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                            <path d="M12 22.25h8.75M12 22.25h-8.75"/>
+                            <path d="M12 19V3m-8.5 5.5L12 3l8.5 5.5"/>
+                        </g>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Profile Icon -->
+            <button class="profile_item right-[40%] -bottom-4 absolute rounded-full bg-cover cursor-pointer border border-gray-400/50 p-[2px] active:scale-95 hover:scale-95 transition-all duration-500">
+                <span class="block w-[40px] h-[40px] rounded-full bg-white p-1 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </g>
+                    </svg>
+                </span>
+            </button>
+    <div class="flex sm:flex-row  flex-col justify-between sm:pr-20 pr-0 sm:px-0 px-2 items-center">
+            <!-- Central Profile Information -->
+            <div class=" w-[200px] h-[200px] rounded-full relative z-10 bg-amber-500">
+
+                <div class="w-full h-full bg-white rounded-full p-2
+                            border-4 border-blue-500/20
+                            shadow-[0_0_45px_rgba(59,130,246,0.25)]
+                            flex items-center justify-center
+                            transition-all duration-500 hover:scale-105">
+
+                            <!-- Profile Image -->
+                    <div id="profile-box2"
+                        class="w-full h-full rounded-full overflow-hidden
+                                flex flex-col items-center justify-center
+                                gap-1 text-center p-3">
+
+                
+                    </div>
+
+                </div>
+            </div>
+        
+
+                        <!-- Username -->
+                    
+    <div class="flex flex-col items-end gap-3 text-right">
+
+        <!-- Username -->
+        <div class="flex flex-col items-end gap-1">
+            <span class="text-[10px] font-bold text-blue-500 tracking-widest uppercase">
+                USERNAME
+            </span>
+            <h3 id="profile-username22"
+                class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+            </h3>
+        </div>
+
+        <!-- Full Name -->
+        <div class="flex items-center gap-2">
+            <h3 id="profile-name22"
+            class="text-base sm:text-lg font-bold text-slate-700">
+        </h3>
+        <span class="text-sm font-medium text-slate-400">:نام</span>
+        </div>
+
+        <!-- Family -->
+        <div class="flex items-center gap-2">
+            <h3 id="profile-family22"
+            class="text-base sm:text-lg font-bold text-slate-700">
+        </h3>
+
+        <span class="text-sm font-medium text-slate-400">:نام خانوادگی</span>
+        </div>
+
+        <div class="w-16 h-1 rounded-full bg-gradient-to-l from-blue-600 to-cyan-400 mt-1"></div>
+            <h3 id="profile-ispre22"
+            class="text-base sm:text-lg font-bold text-slate-700">
+        </h3>
+    </div>
+
+    </div>
+                        <!-- Premium Status -->
+
+
+    
+</div>
+    </div>
+</div>
+
+<style>
+
+.profile_item {
+    transform-style: preserve-3d;
+}
+
+.profileCard_container {
+    transition: transform 200ms ease-out;
+}
+
+@media (max-width: 640px) {
+    .profileCard_container {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.querySelectorAll(".card-3d").forEach(card => {
+
+    card.addEventListener("mousemove", e => {
+        const rect = card.getBoundingClientRect();
+
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+
+        const rotateY = (x - 0.5) * 14;
+        const rotateX = (0.5 - y) * 14;
+
+        card.style.transform =
+            `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+});
+</script>
+
+
+
+   
+    </section>
+    <style>
+
+</style>
+
+<script>document.querySelectorAll(".card-3d").forEach(card => {
+
+    card.addEventListener("mousemove", e => {
+        const rect = card.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateY = ((x - centerX) / centerX) * 12;
+        const rotateX = ((centerY - y) / centerY) * 12;
+
+        card.style.transform = `
+            rotateX(${rotateX}deg)
+            rotateY(${rotateY}deg)
+            scale3d(1.03, 1.03, 1.03)
+        `;
+    });
+
+    card.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg) scale3d(1,1,1)";
+    });
+
+});</script>
+<!-- باکس پریمیوم — پیش‌فرض مخفی -->
+<div id="premium-box" class="hidden max-w-7xl mx-auto px-5 mt-5">
+    <div class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-blue-50 to-blue-50 border-2 border-blue-300 rounded-2xl p-6 sm:p-8 shadow-lg shadow-blue-200/50">
+
+        <!-- افکت پس‌زمینه -->
+        <div class="absolute -top-20 -right-20 size-64 rounded-full bg-blue-300/30 blur-3xl"></div>
+        <div class="absolute -bottom-20 -left-20 size-64 rounded-full bg-blue-300/30 blur-3xl"></div>
+
+        <div class="relative flex flex-col sm:flex-row items-center justify-between gap-5">
+
+            <!-- آیکون + متن -->
+            <div class="flex items-center gap-4">
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-900">
+                        پریمیوم<span id="profile-username2" class=" font-bold">...</span>
+                    </h3>
+                    <p id="premium-status-text" class="text-sm text-blue-700 mt-1">
+                        ...
+                    </p>
+                </div>
+            </div>
+
+            <!-- اطلاعات -->
+
+        </div>
+    </div>
+</div>
+<div class="max-w-7xl mx-auto px-5 py-10">
+
+    <!-- کارت بزرگ -->
+    <div class="relative h-72 w-full bg-gradient-to-tr from-blue-600 via-blue-700 to-indigo-100 rounded-2xl mb-5 overflow-hidden px-5  gap-6">
+        
+        <div class="absolute -top-20 -right-20 size-64 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="absolute -bottom-20 -left-20 size-64 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="flex flex-row-reverse items-top justify-between">
+ <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-48 h-15 flex items-center justify-center gap-3 scroll-smooth">
+                <span class="text-2xl font-black pt-2">آریان | <span class="text-blue-600">Drive</span></span>
+                <img src="{% static 'sss1.png' %}" alt="logo" class="object-contain w-10 h-11 ">
+            </button></div>
+        <div class="relative text-center px-4 flex flex-col items-center justify-center">
+            
+            <h2 class="text-3xl sm:text-5xl font-black text-white mb-3">
+                ورود به آریان درایو
+            </h2>
+            <p class="text-blue-100 text-sm sm:text-base mb-6">
+                فایل‌هات رو امن و سریع مدیریت کن
+            </p>
+            <a href="#" class="inline-block bg-white text-blue-700 font-black px-8 py-3 rounded-xl hover:bg-blue-50 transition-all">
+                شروع کن →
+            </a>
+        </div>
+    </div>
+
+    <!-- دو کارت پایین -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- کارت ۱ -->
+        <div class="group h-64 bg-white border-2 border-blue-200 rounded-2xl p-6 flex flex-col items-center justify-center hover:border-blue-500 hover:shadow-xl transition-all cursor-pointer">
+            <div class="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center mb-4 group-hover:bg-blue-600 transition-all">
+                <svg class="w-8 h-8 text-blue-600 group-hover:text-white transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-1">ورود به فایل‌ها</h3>
+            <p class="text-sm text-slate-500">مدیریت اسناد و تصاویر</p>
+        </div>
+
+        <!-- کارت ۲ -->
+        <div class="group h-64 bg-white border-2 border-blue-200 rounded-2xl p-6 flex flex-col items-center justify-center hover:border-blue-500 hover:shadow-xl transition-all cursor-pointer">
+            <div class="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center mb-4 group-hover:bg-blue-600 transition-all">
+                <svg class="w-8 h-8 text-blue-600 group-hover:text-white transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-1">ورود به ابزارها</h3>
+            <p class="text-sm text-slate-500">ابزارهای کاربردی</p>
+        </div>
+    </div>
+</div>
+
+<!-- در hub.html -->
+<meta name="hub-data-api" content="{% url 'hub:hub_data_api' %}">
+<section id="files" dir="rtl" class="relative isolate overflow-hidden bg-white text-black py-20 sm:py-16 px-5 sm:px-10 max-w-7xl rounded-2xl mx-auto mt-5">
+
+    <!-- Background -->
+    <div class="absolute inset-0 -z-10 opacity-20 bg-[linear-gradient(rgba(59,130,246,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.12)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
+    <div class="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-blue-500/10 blur-[120px]"></div>
+    <div class="absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-sky-500/10 blur-[120px]"></div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Content -->
+        <div class="flex flex-col items-start gap-7">
+
+            <span class="flex items-center gap-2 border border-blue-500/30 bg-blue-500/10 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
+                <span class="size-2 rounded-full bg-blue-600 animate-pulse"></span>
+                ARIYAN DRIVE |
+                <span class="text-blue-500 font-black">ابزار اشتراک پرو</span>
+            </span>
+
+            <h2 class="text-4xl sm:text-6xl font-black leading-tight">
+                فایل‌هایت را
+                <span class="text-blue-500">همراه داشته باش</span>
+            </h2>
+
+            <p class="text-slate-500 text-sm sm:text-base leading-9 max-w-xl">
+                با آریان درایو فایل‌های خودت را آپلود، ذخیره و مدیریت کن.
+                فضایی یکپارچه برای نگهداری اسناد، تصاویر، ویدیوها و فایل‌های شخصی؛
+                با امکان دسترسی به سرویس در شرایط محدودیت اینترنت بین‌المللی،
+                در صورت فعال بودن زیرساخت داخلی.
+            </p>
+
+            <!-- Buttons -->
+            <div class="flex flex-wrap gap-3">
+                <a href="#upload" class="bg-blue-600 hover:bg-blue-500 active:scale-95 transition-all text-white font-black px-7 py-3.5 rounded-xl">
+                    آپلود فایل
+                </a>
+
+                <a href="#my-files" class="border border-blue-500/30 hover:bg-blue-500/10 transition-all px-7 py-3.5 rounded-xl text-blue-600">
+                   ورود به درایو
+                </a>
+            </div>
+
+            <!-- Features -->
+            
+        </div>
+
+        <!-- Drive Preview -->
+        <div class="relative w-full max-w-xl mx-auto">
+
+            <div class="absolute -inset-2 bg-blue-500/10 blur-2xl rounded-3xl"></div>
+
+            <div class="relative bg-[#08111f] border border-blue-500/30 rounded-2xl overflow-hidden shadow-2xl shadow-blue-950/30">
+
+                <!-- Header -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-blue-500/20 bg-[#0d192a]">
+
+                    <div class="flex items-center gap-2">
+                        <span class="size-3 rounded-full bg-red-500"></span>
+                        <span class="size-3 rounded-full bg-blue-500"></span>
+                        <span class="size-3 rounded-full bg-green-500"></span>
+                    </div>
+
+                    <span class="text-xs text-blue-400 font-mono" dir="ltr">
+                        ariyan-drive/storage
+                    </span>
+
+                    <span class="text-[10px] text-slate-500">DRIVE</span>
+                </div>
+
+                <!-- Body -->
+                <div class="p-5 sm:p-7 font-mono text-xs sm:text-sm leading-8" dir="ltr">
+
+                  
+
+                    <div class="flex items-center justify-between gap-3 text-slate-300">
+                        <span class="flex items-center gap-2">
+                            <span class="text-blue-400">▣</span> Documents.pdf
+                        </span>
+                        <span class="text-slate-500">2.4 MB</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 text-slate-300">
+                        <span class="flex items-center gap-2">
+                            <span class="text-emerald-400">▣</span> Project.zip
+                        </span>
+                        <span class="text-slate-500">18.6 MB</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 text-slate-300">
+                        <span class="flex items-center gap-2">
+                            <span class="text-purple-400">▣</span> Images.png
+                        </span>
+                        <span class="text-slate-500">5.2 MB</span>
+                    </div>
+
+                    <div class="my-5 border-t border-blue-500/10"></div>
+
+                    <p class="text-blue-400">$ drive.storage --usage</p>
+
+                    <div class="flex justify-between text-slate-400">
+                        <span>Used storage</span>
+                        <span class="text-blue-400">6.4 GB / 20 GB</span>
+                    </div>
+
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3">
+                        <div class="w-[32%] h-full bg-blue-500 rounded-full"></div>
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-2 text-emerald-400">
+                        <span class="size-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[10px] tracking-widest">DRIVE SYSTEM READY</span>
+                    </div>
+
+                </div>
+            </div><div class="grid grid-cols-3 gap-5 sm:gap-8 pt-7 border-t border-blue-100 w-full max-w-lg">
+
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-600">UPLOAD</h3>
+                    <p class="text-xs text-slate-500 mt-2">آپلود آسان</p>
+                </div>
+
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-600">SECURE</h3>
+                    <p class="text-xs text-slate-500 mt-2">ذخیره‌سازی امن</p>
+                </div>
+
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-600">DRIVE</h3>
+                    <p class="text-xs text-slate-500 mt-2">مدیریت فایل‌ها</p>
+                </div>
+
+            </div>
+
+            <!-- Floating Card -->
+          
+        </div>
+    </div>
+</section>
+<section id="files" dir="rtl" class="relative isolate overflow-hidden bg-white text-black py-20 sm:py-16 px-5 sm:px-10 max-w-7xl rounded-2xl mx-auto mt-5">
+
+    <!-- Background -->
+    <div class="absolute inset-0 -z-10 opacity-20 bg-[linear-gradient(rgba(59,130,246,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.12)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
+    <div class="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-blue-500/10 blur-[120px]"></div>
+    <div class="absolute -bottom-32 -right-32 -z-10 size-96 rounded-full bg-sky-500/10 blur-[120px]"></div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Content -->
+        <div class="flex flex-col items-start gap-7">
+
+            <span class="flex items-center gap-2 border border-blue-500/30 bg-blue-500/10 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
+                <span class="size-2 rounded-full bg-blue-600 animate-pulse"></span>
+                ARIYAN DRIVE |
+                <span class="text-blue-500 font-black">ابزار اشتراک پرو</span>
+            </span>
+
+            <h2 class="text-4xl sm:text-6xl font-black leading-tight">
+                فایل‌هایت را
+                <span class="text-blue-500">همراه داشته باش</span>
+            </h2>
+
+            <p class="text-slate-500 text-sm sm:text-base leading-9 max-w-xl">
+                با آریان درایو فایل‌های خودت را آپلود، ذخیره و مدیریت کن.
+                فضایی یکپارچه برای نگهداری اسناد، تصاویر، ویدیوها و فایل‌های شخصی؛
+                با امکان دسترسی به سرویس در شرایط محدودیت اینترنت بین‌المللی،
+                در صورت فعال بودن زیرساخت داخلی.
+            </p>
+
+            <!-- Buttons -->
+            <div class="flex flex-wrap gap-3">
+                <a href="#upload" class="bg-blue-600 hover:bg-blue-500 active:scale-95 transition-all text-white font-black px-7 py-3.5 rounded-xl">
+                    آپلود فایل
+                </a>
+
+                <a href="#my-files" class="border border-blue-500/30 hover:bg-blue-500/10 transition-all px-7 py-3.5 rounded-xl text-blue-600">
+                   ورود به درایو
+                </a>
+            </div>
+
+            <!-- Features -->
+            
+        </div>
+
+        <!-- Drive Preview -->
+        <div class="relative w-full max-w-xl mx-auto">
+
+            <div class="absolute -inset-2 bg-blue-500/10 blur-2xl rounded-3xl"></div>
+
+            <div class="relative bg-[#08111f] border border-blue-500/30 rounded-2xl overflow-hidden shadow-2xl shadow-blue-950/30">
+
+                <!-- Header -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-blue-500/20 bg-[#0d192a]">
+
+                    <div class="flex items-center gap-2">
+                        <span class="size-3 rounded-full bg-red-500"></span>
+                        <span class="size-3 rounded-full bg-blue-500"></span>
+                        <span class="size-3 rounded-full bg-green-500"></span>
+                    </div>
+
+                    <span class="text-xs text-blue-400 font-mono" dir="ltr">
+                        ariyan-drive/storage
+                    </span>
+
+                    <span class="text-[10px] text-slate-500">DRIVE</span>
+                </div>
+
+                <!-- Body -->
+                <div class="p-5 sm:p-7 font-mono text-xs sm:text-sm leading-8" dir="ltr">
+
+                  
+
+                    <div class="flex items-center justify-between gap-3 text-slate-300">
+                        <span class="flex items-center gap-2">
+                            <span class="text-blue-400">▣</span> Documents.pdf
+                        </span>
+                        <span class="text-slate-500">2.4 MB</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 text-slate-300">
+                        <span class="flex items-center gap-2">
+                            <span class="text-emerald-400">▣</span> Project.zip
+                        </span>
+                        <span class="text-slate-500">18.6 MB</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 text-slate-300">
+                        <span class="flex items-center gap-2">
+                            <span class="text-purple-400">▣</span> Images.png
+                        </span>
+                        <span class="text-slate-500">5.2 MB</span>
+                    </div>
+
+                    <div class="my-5 border-t border-blue-500/10"></div>
+
+                    <p class="text-blue-400">$ drive.storage --usage</p>
+
+                    <div class="flex justify-between text-slate-400">
+                        <span>Used storage</span>
+                        <span class="text-blue-400">6.4 GB / 20 GB</span>
+                    </div>
+
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3">
+                        <div class="w-[32%] h-full bg-blue-500 rounded-full"></div>
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-2 text-emerald-400">
+                        <span class="size-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[10px] tracking-widest">DRIVE SYSTEM READY</span>
+                    </div>
+
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-5 sm:gap-8 pt-7 border-t border-blue-100 w-full max-w-lg">
+
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-600">UPLOAD</h3>
+                    <p class="text-xs text-slate-500 mt-2">آپلود آسان</p>
+                </div>
+
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-600">SECURE</h3>
+                    <p class="text-xs text-slate-500 mt-2">ذخیره‌سازی امن</p>
+                </div>
+
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-blue-600">DRIVE</h3>
+                    <p class="text-xs text-slate-500 mt-2">مدیریت فایل‌ها</p>
+                </div>
+
+            </div>
+
+            <!-- Floating Card -->
+          
+        </div>
+    </div>
+</section>
+</div>
+
+<script>
+    // ===== AJAX پروفایل هدر =====
+    setTimeout(function () {
+    $("#loader").addClass("hidden");
+    $("#loader2").addClass("hidden");
+    $("#content").removeClass("hidden").addClass("animate-fade-in-up");
+}, 0);
+     function getGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 22 || hour < 5) return "دیر وقته";
+    if (hour < 12) return "صبح بخیر";
+    if (hour < 18) return "عصر بخیر";
+    return "شب بخیر";
+}
+$.ajax({
+    url: "{% url 'hub:hub_data_api' %}",
+    type: "GET",
+    dataType: "json",
+   
+    success: function (data) {
+        // فقط اسم کاربر
+        $("#profile-username2").text(data.username);
+        $("#profile-username22").text(data.username);
+        $("#greating").text(getGreeting());
+           const img2Tag = data.image_url
+                ? `<img src="${data.image_url}" class="w-full h-full rounded-full object-cover border-3 ${data.is_premium ? 'border-blue-500/90' : 'border-yellow-700'}" alt="Profile">`
+                : `<div class="w-full h-full rounded-full bg-slate-200 flex items-center justify-center text-slate-500 text-xs">?</div>`;
+
+            
+
+            $("#profile-box2").html(`
+                <div class="relative">
+                    ${img2Tag}
+                    
+                </div>
+                
+            `);
+
+          // اسم کاربر
+            $("#profile-username").text(data.username);
+                
+            $("#profile-name22").text(data.first_name);
+                
+            $("#profile-family22").text(data.last_name);
+            if (data.is_premium){
+                    $("#profile-ispre22").html(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5
+            rounded-full bg-gradient-to-r from-blue-600 to-cyan-500
+            text-white shadow-lg shadow-blue-500/30
+            border border-white/20">
+
+    <svg viewBox="0 0 140 109"
+         fill="currentColor"
+         width="18"
+         height="18"
+         class="drop-shadow-md">
+        <path d="M 17,11 L 10,18 L 1,24 L 5,29 L 10,41 L 12,38 L 17,34 L 25,30 L 21,24 L 18,17 Z M 26,11 L 27,15 L 30,21 L 33,24 L 35,28 L 35,31 L 33,35 L 30,38 L 23,41 L 19,44 L 18,46 L 20,48 L 24,57 L 33,71 L 36,78 L 50,102 L 53,105 L 60,108 L 66,108 L 69,107 L 86,97 L 89,94 L 114,80 L 122,74 L 130,70 L 136,65 L 139,58 L 139,51 L 136,44 L 134,42 L 131,33 L 126,24 L 118,19 L 93,12 L 89,12 L 74,8 L 67,5 L 48,0 L 40,1 L 32,6 Z M 121,58 L 118,61 L 78,88 L 75,87 L 91,64 L 98,57 L 104,55 L 112,55 Z M 69,47 L 82,51 L 86,55 L 86,60 L 68,86 L 64,90 L 61,89 L 60,84 L 58,64 L 58,51 L 62,47 Z M 103,26 L 106,25 L 117,28 L 119,30 L 122,35 L 126,45 L 123,49 L 110,49 L 106,48 L 102,45 L 101,43 L 101,29 Z M 70,16 L 73,16 L 85,19 L 93,22 L 95,26 L 94,39 L 90,44 L 87,45 L 70,41 L 65,39 L 61,35 L 61,30 L 67,19 Z"
+              fill-rule="evenodd"/>
+    </svg>
+
+    <span class="text-xs font-black tracking-wide">
+        PREMIUM
+    </span>
+
+</div>`);
+
+                }
+             else{
+
+                 $("#profile-ispre22").html(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5
+            rounded-full bg-gradient-to-r from-slate-500 to-slate-700
+            text-white shadow-md shadow-slate-500/20
+            border border-white/20">
+
+    <svg viewBox="0 0 140 109"
+         fill="currentColor"
+         width="18"
+         height="18"
+         class="opacity-80">
+        <path d="M 17,11 L 10,18 L 1,24 L 5,29 L 10,41 L 12,38 L 17,34 L 25,30 L 21,24 L 18,17 Z M 26,11 L 27,15 L 30,21 L 33,24 L 35,28 L 35,31 L 33,35 L 30,38 L 23,41 L 19,44 L 18,46 L 20,48 L 24,57 L 33,71 L 36,78 L 50,102 L 53,105 L 60,108 L 66,108 L 69,107 L 86,97 L 89,94 L 114,80 L 122,74 L 130,70 L 136,65 L 139,58 L 139,51 L 136,44 L 134,42 L 131,33 L 126,24 L 118,19 L 93,12 L 89,12 L 74,8 L 67,5 L 48,0 L 40,1 L 32,6 Z M 121,58 L 118,61 L 78,88 L 75,87 L 91,64 L 98,57 L 104,55 L 112,55 Z M 69,47 L 82,51 L 86,55 L 86,60 L 68,86 L 64,90 L 61,89 L 60,84 L 58,64 L 58,51 L 62,47 Z M 103,26 L 106,25 L 117,28 L 119,30 L 122,35 L 126,45 L 123,49 L 110,49 L 106,48 L 102,45 L 101,43 L 101,29 Z M 70,16 L 73,16 L 85,19 L 93,22 L 95,26 L 94,39 L 90,44 L 87,45 L 70,41 L 65,39 L 61,35 L 61,30 L 67,19 Z"
+              fill-rule="evenodd"/>
+    </svg>
+
+    <span class="text-xs font-black tracking-wide">
+        FREE
+    </span>
+
+</div>`);
+
+             }
+             
+            // باکس پریمیوم
+            if (data.is_premium) {
+                $("#premium-box").removeClass("hidden").addClass("animate-fade-in-up");
+
+                // متن وضعیت
+                if (data.is_lifetime) {
+                    $("#premium-status-text").text("تو یه کاربر ویژه دائمی هستی! 👑");
+                    $("#premium-status").text("پریمیوم");
+                    $("#premium-expires").text("دائمی");
+                    $("#premium-days-box").addClass("hidden");
+                    $("#text-days").text("روز باقی‌مانده");
+                } else {
+                    $("#premium-status-text").text(`اعتبار ویژه‌ات تا ${data.expires_at} فعاله ✨`);
+                    $("#premium-status").text(`پریمیوم `);
+                    $("#premium-expires").text(data.expires_at);
+                    $("#premium-days").text(data.days_left);
+                    $("#premium-days-box").removeClass("hidden");
+                    $("#text-days").text("روز باقی‌مانده");
+                }
+
+                // badge تو هدر
+              
+            } else {
+                $("#premium-box").addClass("hidden");
+                $("#premium-icons").html(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Sharp free icons by Streamline - https://creativecommons.org/licenses/by/4.0/ --><path fill="#089cff" fill-rule="evenodd" d="M3.507 5.371A10.98 10.98 0 0 1 12.286 1c3.587 0 6.772 1.718 8.779 4.371l1.212 1.603H2.295zM2.294 17.026h19.983l-1.212 1.603A10.98 10.98 0 0 1 12.285 23a10.98 10.98 0 0 1-8.778-4.371zM2.5 8.732h-.75v6.535h1.5v-2.726h2.187v-1.5H3.25v-.809h2.607v-1.5zm10.509 0h4.106v1.5H14.51v.808h2.187v1.5H14.51v1.227h2.606v1.5H13.01zm5.384 0H22.5v1.5h-2.607v.808h2.187v1.5h-2.187v1.227H22.5v1.5h-4.107zm-10.508 0h-.75v6.535h1.5V13.17h.939l1.072 1.661l.407.63l1.26-.813l-.407-.63l-.67-1.038c.45-.255.755-.739.755-1.294v-1.468c0-.82-.664-1.485-1.484-1.485zm2.606 2.938H8.635v-1.438h1.856z" clip-rule="evenodd"/></svg>`);
+                $("#premium-expires").text("رایگان");
+                
+               
+                $("#text-days").addClass("hidden");
+                $("#predaycart  ").addClass("hidden");
+            }
+        
+    },
+
+
+});</script>

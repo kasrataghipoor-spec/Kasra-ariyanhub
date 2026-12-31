@@ -1,0 +1,63 @@
+{% extends "file_manager/base.html" %}
+
+{% block title %}آپلود فایل{% endblock %}
+
+{% block content %}
+
+<div class="max-w-xl mx-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+
+        <h1 class="text-2xl font-black text-slate-800 mb-2">📤 آپلود فایل</h1>
+        <p class="text-sm text-slate-500 mb-6">فایلت رو انتخاب کن و آپلود کن</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- ناحیه انتخاب فایل -->
+            <label for="{{ form.file.id_for_label }}"
+                   class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-10 text-center cursor-pointer transition bg-slate-50 hover:bg-blue-50">
+                <p class="text-5xl mb-3">📁</p>
+                <p class="font-bold text-slate-700">برای انتخاب فایل کلیک کن</p>
+                <p class="text-xs text-slate-400 mt-1">یا فایل رو اینجا بکش</p>
+                {{ form.file }}
+            </label>
+
+            {% if form.file.errors %}
+                <p class="text-red-500 text-sm mt-2">{{ form.file.errors|join:", " }}</p>
+            {% endif %}
+
+            <!-- نام فایل انتخاب‌شده -->
+            <p id="file-name" class="text-sm text-slate-600 mt-3 text-center"></p>
+
+            <!-- دکمه‌ها -->
+            <div class="flex gap-3 mt-6">
+                <button type="submit"
+                        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition">
+                    آپلود کن
+                </button>
+                <a href="{% url 'file_list' %}"
+                   class="flex-1 text-center border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-3 rounded-xl transition">
+                    انصراف
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // نمایش نام فایل انتخاب‌شده
+    const input = document.getElementById("{{ form.file.id_for_label }}");
+    const fileName = document.getElementById("file-name");
+
+    // مخفی کردن input اصلی
+    input.classList.add("hidden");
+
+    input.addEventListener("change", () => {
+        if (input.files.length > 0) {
+            fileName.textContent = "✅ انتخاب شد: " + input.files[0].name;
+        }
+    });
+</script>
+
+{% endblock %}

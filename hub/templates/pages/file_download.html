@@ -1,0 +1,8 @@
+{% extends "basehub.html" %}
+{% load static %}
+
+{% block title %}دانلود {{ clean_name }}{% endblock %}
+
+{% block content %}
+    {% include "fragments/_file_download.html" %}
+{% endblock %}
